@@ -45,7 +45,7 @@ execute it, and record evidence.
   per shippable app change; installed PWAs need a reload (sometimes two) to update.
 - One shared Supabase project, **open anon key, no per-user auth** — every install
   reads/writes the same rows. Fatal for multi-tenant consumer; must be scoped around.
-- AI features are **BYOK** (user's own Anthropic key in localStorage, Haiku 4.5,
+- AI features are **BYOK** (user's own Anthropic key in localStorage, Sonnet 5.6,
   direct-from-browser). Zero cost to Saffron today; real friction for normal users.
 - Zero outside users, zero revenue, zero validated demand. Audience and pricing are
   open questions this plan is designed to answer, not assume.
@@ -267,9 +267,10 @@ Saffron creates, per tenant, a separate **Workspace** in the Anthropic Console w
 a **monthly spend limit of $5** and one API key in it, seeded into that tenant's
 deploy the same way her own key is stored today. Exposure analysis to include in the
 runbook: the key is visible to that tenant's users in principle; the workspace cap
-bounds worst-case abuse at $5/mo; rotation steps if misused. Real cost math: Haiku
-4.5 is $1/MTok in, $5/MTok out; a recipe-parse call is ~1.5k in / 500 out ≈ **$0.004**;
-a heavy user doing 100 AI actions/month costs ≈ **$0.50**. The cap is 10× headroom.
+bounds worst-case abuse at $5/mo; rotation steps if misused. Real cost math: Sonnet
+5.6 is $2/MTok in, $10/MTok out; a recipe-parse call is ~1.5k in / 500 out ≈ **$0.008**;
+a heavy user doing 100 AI actions/month costs ≈ **$1.00**. The cap is ~5× headroom before
+thinking tokens, which are billed as output and not yet measured - see §9.
 - ✅ Runbook section written with console click-path, cap verified on a real test
   workspace, rotation procedure included.
 - ✅ Cost table above reproduced in the runbook with a "verify pricing at
@@ -439,17 +440,19 @@ rare clean freemium line; don't blur it.
 
 ## 9. AI cost model — BYOK vs hosted vs hybrid (the real numbers)
 
-Model in use: `claude-haiku-4-5` at **$1 / MTok input, $5 / MTok output** (verify at
-platform.claude.com/docs/en/pricing before quoting externally).
+Model in use: `claude-sonnet-5-6` at **$2 / MTok input, $10 / MTok output** (verify at
+platform.claude.com/docs/en/pricing before quoting externally). The figures below are
+estimates that **exclude thinking tokens**, which this model always uses and which are
+billed as output. Real costs will be higher; check Console usage before relying on them.
 
 | Feature call | ~tokens in/out | ~cost |
 |---|---|---|
-| Recipe quick-add parse | 1.5k / 500 | $0.004 |
-| Pantry item parse | 300 / 100 | $0.001 |
-| Bulk staple paste | 4k / 2k | $0.014 |
-| Tracker AI quick-add | 500 / 200 | $0.0015 |
+| Recipe quick-add parse | 1.5k / 500 | $0.008 |
+| Pantry item parse | 300 / 100 | $0.002 |
+| Bulk staple paste | 4k / 2k | $0.028 |
+| Tracker AI quick-add | 500 / 200 | $0.003 |
 
-A *heavy* user (100 AI actions/month) ≈ **$0.50/mo**. 100 such users ≈ $50/mo —
+A *heavy* user (100 AI actions/month) ≈ **$1.00/mo**. 100 such users ≈ $100/mo —
 against £300/mo revenue that's fine. **Cost is not the blocker and never was.**
 
 The real constraint is architectural: a static page cannot hold a secret, so "hosted

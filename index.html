@@ -1164,7 +1164,7 @@
         <div class="ai-quick-add">
           <div class="ai-quick-add-header">
             <h3>Quick add with AI</h3>
-            <span class="ai-badge">Claude Haiku</span>
+            <span class="ai-badge">Claude Sonnet</span>
           </div>
           <div id="aiNoKeyNotice" class="ai-no-key-notice" style="display:none">
             No API key saved. <a onclick="openSettings()">Add your Anthropic key →</a>
@@ -3808,13 +3808,51 @@ function renderReceiptHistory() {
 //
 // Do NOT index content[0] directly. A response's content array can lead with a
 // non-text block — most importantly a `thinking` block, which is emitted by
-// default on models with adaptive thinking (Sonnet 5, Opus 5). content[0].text
+// default on models with adaptive thinking (including AI_MODEL). content[0].text
 // is then undefined and every caller silently parses an empty string, which
 // surfaces as "No products recognised" / "Unexpected format from AI" rather
 // than anything pointing at the response shape. Find the text block instead.
 function claudeText(data) {
   const blocks = Array.isArray(data && data.content) ? data.content : [];
   return blocks.find(b => b && b.type === 'text')?.text || '';
+}
+
+// The one place the AI model is chosen. Every AI feature goes through
+// claudeRequest(), so changing model means changing this line (then checking
+// the new model accepts the request shape below).
+const AI_MODEL = 'claude-sonnet-5-6';
+
+// Send one prompt to Claude and return the reply text. Throws on any failure.
+//
+// This model always thinks before answering, and thinking counts towards
+// max_tokens — a tight cap returns a truncated or empty answer. 16000 is a
+// ceiling, not a charge; `effort` ('low' | 'medium' | 'high') is what controls
+// how much thinking is actually spent.
+async function claudeRequest({ key, system, content, effort }) {
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-api-key': key,
+      'anthropic-version': '2023-06-01',
+      'anthropic-dangerous-direct-browser-access': 'true'
+    },
+    body: JSON.stringify({
+      model: AI_MODEL,
+      max_tokens: 16000,
+      output_config: { effort },
+      system,
+      messages: [{ role: 'user', content }]
+    })
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error?.message || `API error ${res.status}`);
+  }
+  const data = await res.json();
+  if (data.stop_reason === 'max_tokens') throw new Error('The AI reply was cut off — try again with less text');
+  if (data.stop_reason === 'refusal') throw new Error('The AI declined this request — try rewording it');
+  return claudeText(data);
 }
 
 // Estimate per-serving macros from an ingredient list via Claude. Returns
@@ -3855,24 +3893,7 @@ Rules:
     + (staplesRef ? `\n\nThe user's staple products — prefer these exact values (scaled by the quantity used); use generic estimates only for ingredients not listed here:\n${staplesRef}` : '');
 
   try {
-    const res = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-api-key': key,
-        'anthropic-version': '2023-06-01',
-        'anthropic-dangerous-direct-browser-access': 'true'
-      },
-      body: JSON.stringify({
-        model: 'claude-haiku-4-5-20251001',
-        max_tokens: 256,
-        system: systemPrompt,
-        messages: [{ role: 'user', content: userText }]
-      })
-    });
-    if(!res.ok) return null;
-    const data = await res.json();
-    const raw = claudeText(data);
+    const raw = await claudeRequest({ key, system: systemPrompt, content: userText, effort: 'medium' });
     const cleaned = raw.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
     const parsed = JSON.parse(cleaned);
     const perServing = v => (v == null || isNaN(Number(v))) ? null : Math.round(Number(v) / n);
@@ -4242,29 +4263,7 @@ Exactly ${days} objects. Use null for slots not being planned.`;
   if (statusEl) statusEl.textContent = '';
 
   try {
-    const res = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-api-key': key,
-        'anthropic-version': '2023-06-01',
-        'anthropic-dangerous-direct-browser-access': 'true'
-      },
-      body: JSON.stringify({
-        model: 'claude-haiku-4-5-20251001',
-        max_tokens: 512,
-        system: systemPrompt,
-        messages: [{ role: 'user', content: userMsg }]
-      })
-    });
-
-    if (!res.ok) {
-      const err = await res.json().catch(()=>({}));
-      throw new Error(err.error?.message || `API error ${res.status}`);
-    }
-
-    const data = await res.json();
-    const raw = claudeText(data).trim()
+    const raw = (await claudeRequest({ key, system: systemPrompt, content: userMsg, effort: 'medium' })).trim()
       .replace(/^```json\s*/,'').replace(/^```\s*/,'').replace(/\s*```$/,'');
 
     const parsed = JSON.parse(raw);
@@ -5756,30 +5755,7 @@ Rules:
     : [{ type: 'text', text: 'Extract this recipe into the specified JSON format:\n\n' + pastedText }];
 
   try {
-    const res = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-api-key': key,
-        'anthropic-version': '2023-06-01',
-        'anthropic-beta': 'prompt-caching-2024-07-31',
-        'anthropic-dangerous-direct-browser-access': 'true'
-      },
-      body: JSON.stringify({
-        model: 'claude-haiku-4-5-20251001',
-        max_tokens: 2048,
-        system: systemPrompt,
-        messages: [{ role: 'user', content: userContent }]
-      })
-    });
-
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({}));
-      throw new Error(err.error?.message || `API error ${res.status}`);
-    }
-
-    const data = await res.json();
-    const raw = claudeText(data);
+    const raw = await claudeRequest({ key, system: systemPrompt, content: userContent, effort: 'low' });
 
     // Strip any accidental markdown fences
     const cleaned = raw.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
@@ -5905,7 +5881,7 @@ function prefillForm(r) {
    Persists to dedicated Supabase tables (food_log, day_meta, staple_products)
    using the same anon-key REST pattern as the recipe library, with a
    localStorage mirror for instant/offline render. Reuses the existing
-   supabaseUrl/supabaseKey globals, the Anthropic (claude-haiku) call pattern,
+   supabaseUrl/supabaseKey globals, the shared claudeRequest() AI helper,
    and showToast(). */
 
 const TRK_MEALS = ['breakfast','snack','lunch','dinner','dessert','drinks'];
@@ -6873,14 +6849,7 @@ Rules:
 - Round macros to 1 decimal, calories to whole numbers.
 - Return ONLY the JSON array.`;
   try {
-    const res = await fetch('https://api.anthropic.com/v1/messages', {
-      method:'POST',
-      headers:{ 'Content-Type':'application/json', 'x-api-key':key, 'anthropic-version':'2023-06-01', 'anthropic-dangerous-direct-browser-access':'true' },
-      body: JSON.stringify({ model:'claude-haiku-4-5-20251001', max_tokens:4096, system:systemPrompt, messages:[{ role:'user', content:text }] })
-    });
-    if(!res.ok){ const e = await res.json().catch(()=>({})); throw new Error(e.error?.message || ('API error '+res.status)); }
-    const data = await res.json();
-    let raw = claudeText(data).replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/i,'').trim();
+    let raw = (await claudeRequest({ key, system: systemPrompt, content: text, effort: 'low' })).replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/i,'').trim();
     const start = raw.indexOf('['), end = raw.lastIndexOf(']');
     if(start>=0 && end>start) raw = raw.slice(start, end+1);
     const items = trkParseJsonLoose(raw);
@@ -7008,14 +6977,7 @@ Rules:
 - Return ONLY the JSON array.`;
 
   try {
-    const res = await fetch('https://api.anthropic.com/v1/messages', {
-      method:'POST',
-      headers:{ 'Content-Type':'application/json', 'x-api-key':key, 'anthropic-version':'2023-06-01', 'anthropic-dangerous-direct-browser-access':'true' },
-      body: JSON.stringify({ model:'claude-haiku-4-5-20251001', max_tokens:1024, system:systemPrompt, messages:[{ role:'user', content:`Meal: ${meal}\n\nEaten:\n${text}` }] })
-    });
-    if(!res.ok){ const e = await res.json().catch(()=>({})); throw new Error(e.error?.message || ('API error '+res.status)); }
-    const data = await res.json();
-    let raw = claudeText(data).replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/i,'').trim();
+    let raw = (await claudeRequest({ key, system: systemPrompt, content: `Meal: ${meal}\n\nEaten:\n${text}`, effort: 'medium' })).replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/i,'').trim();
     const start = raw.indexOf('['), end = raw.lastIndexOf(']');
     if(start>=0 && end>start) raw = raw.slice(start, end+1);
     const items = trkParseJsonLoose(raw);

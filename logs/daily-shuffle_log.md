@@ -4,6 +4,93 @@ Rolling log of Claude sessions on the Daily Shuffle project. Newest entry at the
 
 ---
 
+# AI features moved from Haiku 4.5 to Sonnet 5.6
+**Date:** 2026-12-31
+**Project:** Daily Shuffle — AI features
+**Mode:** Rolling Log + GitHub Push
+**Status:** Complete. Draft PR open on `claude/cool-faraday-707oe5`, not merged.
+
+---
+
+## Project Context
+First app-code change since the step logger (2026-09-11 entry). The README's AI section
+(2026-10-02 entry, merged as #88) named the old model and is updated here.
+
+## Session Goal
+Saffron opened in plan mode, chose "app feature or fix", then asked: "First: how can I
+change my api from haiku to sonnet". Move all five live AI features to Sonnet. Her word
+"First" suggests more requests to follow; none were given before this entry.
+
+## State Before This Session
+`claude-haiku-4-5-20251001` was hardcoded in five separate `fetch` calls in `index.html`,
+with `max_tokens` of 256 (macro estimate), 512 (AI plan), 1024 (quick-add), 2048 (recipe
+parse) and 4096 (bulk staples). Cache was `daily-shuffle-v52`.
+
+## What Was Done
+- Added `AI_MODEL` (`claude-sonnet-5-6`) and `claudeRequest({ key, system, content, effort })`
+  beside `claudeText()`. All five features now use it, so there is one Anthropic `fetch`.
+- The helper throws on HTTP errors (using the API's message), on `stop_reason: max_tokens`
+  and on `stop_reason: refusal`. Each caller's own error handling is unchanged.
+- Effort: `low` for `parseWithAI` and `trkRunBulkStaples`; `medium` for
+  `fetchMacroEstimate`, `generatePlanWithAI` and `trkRunQuickAdd`.
+- Removed the unused `prompt-caching-2024-07-31` header from `parseWithAI`.
+- Add Recipe badge now reads "Claude Sonnet". Cache bumped to `v53`.
+- Updated CLAUDE.md, README.md and the MONETIZATION.md cost figures.
+- Verified: JS parse 3/3, smoke test 5/5, drift check clean, and a throwaway Playwright
+  script with a stubbed Anthropic endpoint. That ran all five features through success,
+  truncation, refusal and HTTP 400, and checked the model, effort and cap sent: 26/26.
+
+## Artifacts Produced / Modified
+
+| File | What it is | Status | Location |
+|------|------------|--------|----------|
+| index.html | `AI_MODEL`, `claudeRequest()`, five call sites, badge | Modified | /home/user/daily-shuffle/ |
+| sw.js | Cache v52 to v53 | Modified | /home/user/daily-shuffle/ |
+| CLAUDE.md | AI features section | Modified | /home/user/daily-shuffle/ |
+| README.md | Model name | Modified | /home/user/daily-shuffle/ |
+| MONETIZATION.md | Model, prices, per-call costs | Modified | /home/user/daily-shuffle/ |
+| logs/daily-shuffle_log.md | This entry | Modified | /home/user/daily-shuffle/logs/ |
+
+## Decisions & Reasoning
+- **Not a find-and-replace.** Sonnet 5.6 cannot have thinking switched off, and thinking
+  counts towards `max_tokens`. The old 256 and 512 caps risked empty or cut-off answers,
+  and both would have failed quietly (null estimate; fallback to ordinary shuffle).
+- **One shared 16000 ceiling.** Unused tokens aren't billed, so `effort` is the cost
+  control, not the cap.
+- **One helper rather than five edits.** The next model change is one line.
+- **All five features moved**, as Saffron asked for the app, not a subset.
+- **`legacy/pantry.js` left on Haiku**: the live app doesn't load it.
+
+## Current State (end of session)
+Committed and pushed with a draft PR. Never run against the real Anthropic API: no key is
+available in the sandbox. Reply quality, speed and actual cost are therefore unknown.
+
+## Next Steps
+1. Saffron to review and merge the draft PR, then reopen the app to pick up `v53`.
+2. Saffron to try one recipe parse, one Re-estimate and one AI Plan with her own key. If
+   AI Plan says "using shuffle instead", read the console line starting `AI plan error:`.
+3. Check Anthropic Console usage after a week. If it is slow or dear, lower `effort` on the
+   `medium` features first; changing `AI_MODEL` is the bigger lever.
+
+## Open Questions / Blockers
+None blocking. Whatever Saffron meant to raise after "First".
+
+## Environment & Config Notes
+Repo `saffronlm-cmyk/daily-shuffle`, branch `claude/cool-faraday-707oe5`. Cache `v53`.
+`ds_api_key` is unchanged; the same key works for either model. No PR watching.
+
+## Notes & Gotchas
+- Sonnet costs $2/$10 per MTok against $1/$5 for Haiku 4.5, before thinking (billed as
+  output) and a tokeniser that can count the same text as up to ~1.35x the tokens.
+- MONETIZATION.md's per-call costs exclude thinking, so they are a floor. Its $5 pilot cap
+  now has about 5x headroom on that floor, not 10x. The policy itself was not changed.
+- `effort` is not accepted by Haiku 4.5. Pointing `AI_MODEL` back at it means removing
+  `output_config` from `claudeRequest()` as well.
+- `fetchMacroEstimate` still swallows every error and returns `null`, as before, so the
+  new truncation and refusal messages don't surface for macro estimates.
+
+---
+
 # README gains "How the AI features work" section
 **Date:** 2026-10-02
 **Project:** Daily Shuffle — Docs

@@ -18,7 +18,7 @@ Tabs retired during the foundations restructure (Pantry, Discover, Wellness, Mac
 
 ## How the AI features work
 
-Five features call Claude (Haiku 4.5) from the browser, sharing one response-parsing helper.
+Five features call Claude (Sonnet 5.6) from the browser, sharing one request helper.
 
 | Feature | Takes | Returns |
 |---|---|---|

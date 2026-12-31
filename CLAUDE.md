@@ -211,9 +211,14 @@ is raw truth and should be treated as read-only by the app except via the recipe
 ## AI features
 
 In-browser calls direct to `https://api.anthropic.com/v1/messages` using the user's own
-key (`ds_api_key` in `localStorage`, set via Settings), model `claude-haiku-4-5-20251001`,
-header `anthropic-dangerous-direct-browser-access: true`. Five live call sites, all
-sharing the `claudeText()` response-parsing helper:
+key (`ds_api_key` in `localStorage`, set via Settings), model `claude-sonnet-5-6`,
+header `anthropic-dangerous-direct-browser-access: true`. Five live features, all going
+through **`claudeRequest({ key, system, content, effort })`** - the only `fetch` to
+Anthropic in the app. It throws on HTTP errors, truncation and refusals, and extracts the
+reply with `claudeText()`. **The model is set once, in the `AI_MODEL` constant** beside it.
+This model always thinks before answering and thinking counts towards `max_tokens`, so
+don't lower the shared 16000 ceiling to save money (unused tokens aren't billed); tune
+`effort` per feature instead (`low` for extraction, `medium` for estimates and planning):
 
 | Function | Where | What it does |
 |---|---|---|
