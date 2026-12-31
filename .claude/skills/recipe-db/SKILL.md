@@ -23,7 +23,7 @@ Project: `jsxcctrskkkxgdxfaduo` (hardcoded in `index.html` as `RECIPE_LIB_URL`).
 
 | Table | What it holds | Keying / notes |
 |---|---|---|
-| `recipes` | Recipe library (~327 rows; `import_status='ready'` ≈ 305) | `ingredient_sections` jsonb (free text); `review_flags`; `ingredient_grams` jsonb planned by step 2 (not yet created) |
+| `recipes` | Recipe library (~327 rows; `import_status='ready'` ≈ 305) | `ingredient_sections` jsonb (free text); `review_flags`; `ingredient_grams` is superseded and will not be created: see "move all data into Supabase" in CLAUDE.md |
 | `staple_products` | Generic ingredient macros grounding AI estimates (~179 rows) | per-100 g macros, expanded via usda_staples.py, then hand-added label-verified products |
 | `food_log`, `day_meta`, `saved_meals` | Tracker state | date/id-keyed, upserted with `Prefer: resolution=merge-duplicates` |
 | `user_library` | Cross-device sync blob (price book etc.) | row `id='default'`; belongs to the personal-creds path — rarely touched |
@@ -38,6 +38,8 @@ All tables: open `anon ALL` RLS, no `user_id` scoping — single-user app.
 2. **Pre-write review CSV.** Any bulk write (>~10 rows) is first emitted as a CSV for
    Saffron to spot-check, and applied only after her OK. This is how every prior bulk
    op in this repo was done — keep it.
+   Exception: Saffron waived the CSV for the ingredient sorting (2026-12-31). There,
+   `scripts/check_sorted_ingredients.py` passing stands in for it.
 3. **Count before and after.** Before writing: `select count(*)` of the rows you expect
    to touch, and state the number. After: verify the same count changed and report it.
 4. **Respect locked decisions.** `quantity-normalisation-plan.md` §6 decisions are

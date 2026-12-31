@@ -1,5 +1,9 @@
 # Ingredient Quantity Normalisation — Proposal for Review
 
+> **Update 2026-12-31:** the rules here still stand, but the `ingredient_grams` column will not be
+> created. The Supabase move stores weights per ingredient row instead (see `ingredient-profile.md`
+> and CLAUDE.md). Do not apply this plan's migration.
+
 **Status:** Approved (§6 signed off 2026-07-01) — **no recipe data has been touched yet.** This
 document is step 2 of the 3-step nutrition-estimation plan (see `logs/daily-shuffle_log.md`, the
 2026-07-01 entries). Step 1 (USDA staple expansion → `staple_products` = 167 rows) is complete.

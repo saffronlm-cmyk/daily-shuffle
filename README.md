@@ -91,6 +91,7 @@ Two conventions matter on every shippable change:
 | [`logs/daily-shuffle_log.md`](logs/daily-shuffle_log.md) | Session-by-session history, newest first. Start here to see where things stand |
 | [`BRAND.md`](BRAND.md) | Colour tokens, type, components. Read before any visual work |
 | [`MONETIZATION.md`](MONETIZATION.md) | Monetisation and rollout roadmap |
+| `ingredient-profile.md` | Every oddity in the ingredient lines and how each is handled |
 | [`quantity-normalisation-plan.md`](quantity-normalisation-plan.md) | Approved rules for normalising ingredient quantities |
 | [`pricebook-audit.md`](pricebook-audit.md) | Audit of the price book and the open pricing-unit decision |
 | [`handoff.md`](handoff.md) | Price-book pipeline resume point and the cost-aware features vision |

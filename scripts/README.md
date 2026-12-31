@@ -225,3 +225,34 @@ Keyword matching is word-boundary prefix (`\b` + term) so `oil` doesn't match
 (density classes, per-piece counts, vague defaults, bare-serving fallbacks) live
 at the top of the file and were tuned over several passes against the real
 corpus — see the plan doc for the source-of-truth rationale.
+
+## `sort_ingredients.py` - sort ingredient lines into fields (Supabase move, Part A)
+
+Turns each ingredient sentence into amount, unit, ingredient, preparation, alternatives and a
+background gram weight. Offline, stdlib only. It writes one local JSON file and never touches
+the database.
+
+```bash
+# 1. dump the lines through the Supabase connector, saved as recipes_dump.json (gitignored):
+#    a JSON list of [first 8 characters of recipe id, section number, line number,
+#    section title, raw ingredient item], sorted, for recipes not marked deleted
+# 2. sort, then check:
+python3 scripts/sort_ingredients.py recipes_dump.json --out sorted_ingredients.json
+python3 scripts/check_sorted_ingredients.py recipes_dump.json sorted_ingredients.json
+# examples only, no recipe data needed:
+python3 scripts/check_sorted_ingredients.py
+```
+
+It reads three files at the repo root, in this order:
+
+| File | Holds |
+|---|---|
+| `ingredient-line-decisions.json` | Whole lines settled by reading them: the original, how to read it, and why |
+| `ingredient-mapping.csv` | Every wording and the one ingredient it means |
+| `ingredient-names.csv` | Each ingredient's singular, plural and measured forms, and its family |
+
+Wording it does not know becomes a question, never a guess. To teach it, add the wording to the
+mapping (or the whole line to the decisions), add an example to `ingredient_cases.json`, and run
+the check again. `recipes_dump.json` here is **not** the same shape as the file
+`normalise_quantities.py` reads. This script imports that one's density tables, so a change there
+changes the weights here. See `ingredient-profile.md` for every oddity and its treatment.

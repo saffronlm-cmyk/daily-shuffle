@@ -4,6 +4,100 @@ Rolling log of Claude sessions on the Daily Shuffle project. Newest entry at the
 
 ---
 
+# Supabase move planned; Part A (sorting every ingredient line) done
+**Date:** 2026-12-31
+**Project:** Daily Shuffle — data model / Supabase move
+**Mode:** Rolling Log + GitHub Push
+**Status:** Part A complete on a draft PR. Part B not started: it needs Saffron's go-ahead.
+
+---
+
+## Project Context
+Follows the Sonnet switch (previous entry, merged as #89). Builds on the ingredient-normalisation
+CSVs and `quantity-normalisation-plan.md`, whose results were never put into the recipes.
+
+## Session Goal
+Saffron suspected the way recipes are stored causes most of the problems with names, amounts and
+measurements. The goal became: move all data into Supabase so nothing is hard-coded or
+device-only, starting by sorting every ingredient sentence into proper fields.
+
+## State Before This Session
+3,970 of 4,327 ingredient lines were plain sentences the app re-guesses each time. Data sat in
+three places: Supabase, the device, and constants in `index.html`.
+
+## What Was Done
+- Agreed an eight-step plan, revised many times at her request. Steps 1-4 are Part A.
+- Took a read-only copy of the live lines and confirmed it matches (4,327 lines, same hash, checked
+  again at the end).
+- Wrote the rules engine, the names and wording tables, and 275 whole-line readings for lines
+  that need judgement.
+- Read every line whose result differed from the original (about 1,600). That found about 40
+  faults, all fixed, including "1 tsp each tamarind paste, honey, fish sauce, sriracha" read as
+  one ingredient, and "Diced tomato, onion, and pickles" hiding two in a note.
+- Result: 4,405 rows, 594 ingredients, 4,381 settled, 24 rows with a question.
+- All scripted checks pass. By eye: two random samples of 100 lines had no wrong readings (one
+  background weight was off, fixed); 50 "plain" lines had one miss ("optional... but highly
+  recommended"), fixed and now covered by its own check.
+
+## Files & Artifacts
+| File | Description | Status | Path |
+|---|---|---|---|
+| sort_ingredients.py | Rules engine | Created | scripts/ |
+| check_sorted_ingredients.py | All checks; exits non-zero on failure | Created | scripts/ |
+| ingredient_cases.json | 59 worked examples | Created | scripts/ |
+| ingredient-names.csv | Singular, plural, measured form, family | Created | root |
+| ingredient-mapping.csv | 1,297 wordings, each to one ingredient | Created | root |
+| ingredient-line-decisions.json | Lines settled by reading | Created | root |
+| ingredient-profile.md | Every oddity and its treatment | Created | root |
+| CLAUDE.md, README.md, scripts/README.md, quantity-normalisation-plan.md, recipe-db skill, .gitignore | Updated to match | Modified | - |
+
+`index.html`, `sw.js` and the database are unchanged.
+
+## Decisions & Reasoning
+- **Plain-English plan, no CSV to review** (Saffron). She gets results and the few open questions.
+- **Earlier hand-made answers are clues, not truth** (Saffron). Each was rechecked; 153 wordings
+  now differ, with the earlier answer recorded in the mapping's `note`.
+- **Lower-case names, plural by amount, small fractions, both measurements kept** (Saffron).
+- **Rows in new tables instead of an `ingredient_grams` column.** A row can hold everything about
+  a line and be queried; the column could only hold weights.
+- **Sorting will run in the app, not the database.** The database would need a server-side key and
+  could not show her the result first.
+- **Unknown wording becomes a question.** Guessing is what caused the earlier damage.
+- UK names used even where `staple_products` differs. Bok choy kept, per her earlier choice.
+
+## Current State (end of session)
+Part A is finished and re-runnable. The sorted output itself is not committed: it is rebuilt from
+a fresh dump (see `scripts/README.md`), which step 6 needs anyway in case recipes changed.
+
+## Next Steps
+1. Get Saffron's go-ahead for Part B, and her answers to the questions below.
+2. Step 5: full backup button, then make the cloud copy win. `saveOverrides()` stores every recipe
+   on the device and `applyOverrides()` always prefers it. Until that is fixed, corrections made
+   in Supabase are invisible in the app.
+3. Step 6: ask for network permission to reach Supabase directly, dump again, sort, check, load.
+
+## Open Questions / Blockers
+- Seven lines share one amount between two ingredients. Does each get the full amount, or half?
+- Ten lines have a stray "g" and no number (Basic Oat Flour Pancakes, BBQ Chicken Stuffed Sweet
+  Potatoes, 4 Ingredient Date Balls). Leave blank, or does she know the amounts?
+- Two recipes have no ingredients: Apple & Cinnamon Protein Porridge, Whole Roast Chicken.
+- Whether to add a login before receipts move online.
+
+## Environment & Config Notes
+Branch `claude/happy-franklin-n0hp8f`. Supabase was reached read-only through the connector. No
+cache bump: no app code changed. No Claude GitHub App is connected, so memory holds only her
+general notes; repo facts belong in CLAUDE.md and this log.
+
+## Notes & Gotchas
+- The app reads "2 avocados" as 2 g on the grocery list (`_groceryAggregate()`); fixed in step 5.
+- `prefillForm()` flattens the AI's tidy split back into text, and `addRecipe()` re-guesses it.
+- `sort_ingredients.py` imports the density tables from `normalise_quantities.py`.
+- The two scripts read differently shaped files, both called `recipes_dump.json`.
+- The same reader wrote the rules and read the samples. The scripted checks are the independent part.
+- The worked examples were written after the first draft of the rules, not before as planned.
+
+---
+
 # AI features moved from Haiku 4.5 to Sonnet 5.6
 **Date:** 2026-12-31
 **Project:** Daily Shuffle — AI features

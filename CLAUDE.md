@@ -34,6 +34,13 @@ Single user (Saffron), no auth, deployed as static files.
     nutrition step 2. Unlike the two above it needs **no external network**, so it does
     run in an agent session, on a `recipes` dump pulled via Supabase MCP. Present but
     **not yet run against live data** — see the workstream section below.
+  - **Ingredient sorting** (Supabase move, Part A): `sort_ingredients.py` turns every
+    ingredient sentence into fields, `check_sorted_ingredients.py` tests the result, and
+    `ingredient_cases.json` holds the worked examples both must satisfy. Offline, writes no
+    database. Reads `ingredient-line-decisions.json`, `ingredient-mapping.csv` and
+    `ingredient-names.csv` at the root. It imports the density tables in
+    `normalise_quantities.py`, so change those with care. Run the check after any edit to
+    these files.
   - See `scripts/README.md` for flags (`--dry-run`, `--probe`, `--sample`) and gotchas.
   - **`smoke_test.mjs`** — headless-browser smoke test (Playwright/Chromium, runs fine
     in the sandbox, fully offline). `node scripts/smoke_test.mjs`. See the `smoke-test`
@@ -79,6 +86,10 @@ Single user (Saffron), no auth, deployed as static files.
       2026-08-24. The one that doesn't is `M&S Only 5 Ingredients Multigrain Hoops`
       — a priced SKU with no `Ingredient` row at all (0 recipe occurrences), left
       deliberately.
+  - `ingredient-names.csv`, `ingredient-mapping.csv`, `ingredient-line-decisions.json`
+    (2026-12-31) - the ingredient vocabulary for the Supabase move. Unlike the CSVs above,
+    these are **meant to be extended** as new wording turns up. They supersede the name
+    choices in `recipe-ingredient-normalisation.final.csv`; `ingredient-profile.md` says why.
 - **`README.md`** — human-facing overview (what the app is, how to run/deploy it, the
   two pre-commit checks, a doc index). Deliberately shallow; this file stays the full
   reference. If you change a fact it states (tabs, run steps, conventions), update it too.
@@ -98,6 +109,8 @@ Single user (Saffron), no auth, deployed as static files.
     dominant form, previously unparsed, so the whole line fell through as the
     ingredient name) and collapses ranges (`3–4 tbsp`) to their **midpoint**, per the
     plan's §3. Keep the two in step.
+  - `ingredient-profile.md` - every oddity in the ingredient lines, how each is handled, and
+    what is still open. Read before touching ingredient names, amounts or notes.
   - `MONETIZATION.md` — monetization + rollout roadmap (strategy, phases, tasks with
     acceptance criteria, decision gates, status tracker). Built to be executed one task
     at a time by any session — read its §0 operating rules before doing any
@@ -175,11 +188,30 @@ Single user (Saffron), no auth, deployed as static files.
   application, migrations). App-facing writes still go through the REST helpers in
   `index.html`.
 
+## Active workstream: move all data into Supabase
+
+Approved by Saffron 2026-12-31. The goal: one online database holds everything, and nothing is
+hard-coded or device-only (except the Anthropic key, which never leaves the device).
+
+- **Part A, sort the ingredients** - done. Files and checks above; nothing live has changed.
+- **Part B, put it to work** - **needs her go-ahead, not started.** (5) full backup button and
+  make the cloud copy win: today `applyOverrides()` always prefers the device's copy, so
+  database corrections would be hidden; (6) load the sorted rows into new tables
+  `ingredients`, `ingredient_aliases` and `recipe_ingredients`; (7) sort new recipes in the app
+  at save time; (8) switch the grocery list and costs over, then move the remaining
+  device-only and hard-coded data. Receipts go last, after she decides on a login.
+- Display rules she set: lower-case names, plural by amount, small fractions for spoons, cups
+  and counts, metric first with the second measurement kept in brackets.
+- She has waived the review CSV for this work: bring her only the few open questions.
+- `ingredient_sections` stays untouched throughout.
+
 ## Active workstream: nutrition estimation (3 steps)
 
 1. **Staple macros** (done) — `staple_products` expanded to ~167 rows via
    `usda_staples.py` + manual review.
-2. **Quantity normalisation** (approved, script written, **not applied**) — ruleset in
+2. **Quantity normalisation** (approved, script written, **not applied**, and its
+   `ingredient_grams` column is **superseded** by the Supabase move above, whose rows carry the
+   weights) — ruleset in
    `quantity-normalisation-plan.md`, implemented by `scripts/normalise_quantities.py`
    (merged 2026-08-04, has never been run against live data). Applying it means: new
    non-destructive `ingredient_grams` jsonb column on `recipes`, skip the recipes with
