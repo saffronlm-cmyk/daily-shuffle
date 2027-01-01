@@ -49,6 +49,8 @@ Single user (Saffron), no auth, deployed as static files.
   - **`smoke_test.mjs`** — headless-browser smoke test (Playwright/Chromium, runs fine
     in the sandbox, fully offline). `node scripts/smoke_test.mjs`. See the `smoke-test`
     skill.
+  - **`backup_test.mjs`** — tests "Back up everything" and restore.
+    `node scripts/backup_test.mjs`, plus `--plant` after changing either. Offline.
   - **`claude_md_drift.mjs`** — checks this file against the repo for mechanical
     drift (tabs, script files, root data files, canonicalise copies, sw.js hosts).
     `node scripts/claude_md_drift.mjs`. Runs in `ship-check` and in the weekly
@@ -166,6 +168,11 @@ Single user (Saffron), no auth, deployed as static files.
   `ds_pricebook`, `ds_custom_recipes`, `ds_hidden_recipes`, `ds_grocery`, `ds_favourites`,
   `ds_recipe_cache` for the offline-first recipe library cache, `ds_trk_*` for the
   tracker). Check existing key names before adding new state.
+- **Backup** (Settings → Backup): `backupEverything()` copies every `ds_*` value verbatim, so new
+  keys are covered automatically. Only `BACKUP_EXCLUDED` (`ds_api_key`, `ds_supabase_url`,
+  `ds_supabase_key`) stays out: **add any new credential key there.** Restore replaces the
+  device's data, all or nothing, and keeps those three. It replaced "Export/Import library";
+  old export files still load.
 - **Bundled Supabase project** (`jsxcctrskkkxgdxfaduo`, hardcoded as
   `RECIPE_LIB_URL`/`RECIPE_LIB_KEY` in `index.html`): backs the recipe library **and** the
   Tracker (`recipes`, `staple_products` (~179 rows — 167 after the USDA expansion, plus
@@ -202,7 +209,9 @@ hard-coded or device-only (except the Anthropic key, which never leaves the devi
 - **Part A, sort the ingredients** - done, and its checks were rebuilt on 2027-01-01 after planted
   mistakes showed they missed most errors. What they still can't see is under "How far to trust
   this" in `ingredient-profile.md`.
-- **Part B, put it to work** - **needs her go-ahead, not started.** (5) full backup button and
+- **Part B, put it to work** - step 5 approved 2027-01-01; **steps 6-8 each need her yes**.
+  Step 5 ships as two PRs: **5a**, the backup button, is built; **5b**, the cloud copy wins,
+  waits until she confirms every device is backed up. (5) full backup button and
   make the cloud copy win: today `applyOverrides()` always prefers the device's copy, so
   database corrections would be hidden; (6) load the sorted rows into new tables
   `ingredients`, `ingredient_aliases`, `measures`, `ingredient_weights` and `recipe_ingredients`

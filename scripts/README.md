@@ -13,6 +13,20 @@ node scripts/smoke_test.mjs
 Exit 0 = all checks passed. See `.claude/skills/smoke-test/SKILL.md` for when to run
 it and how to extend it.
 
+## Backup and restore test (`backup_test.mjs`)
+
+Backs up a pretend device holding every `ds_*` key the app has ever used, restores it on
+another, and compares every value. Also covers damaged files, a full device, the phone share
+sheet and personal sync. Offline, sandbox-safe:
+
+```bash
+node scripts/backup_test.mjs           # the checks
+node scripts/backup_test.mjs --plant   # also breaks copies of the app on purpose (~5 minutes)
+```
+
+Run after any change to backup or restore. If it reports a key with no value, a new `ds_*` key
+was added to the app: add it to `deviceData()` in the script.
+
 ## CLAUDE.md drift check (`claude_md_drift.mjs`)
 
 Compares the facts `CLAUDE.md` states against the repo (tabs, scripts/ files, root

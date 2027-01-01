@@ -941,14 +941,18 @@
         <button class="btn-clear-key" onclick="clearApiKey()">Remove key</button>
       </div>
       <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border)">
-        <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--text3);margin-bottom:8px">Recipe Library</div>
-        <p style="font-size:12px;color:var(--text2);margin-bottom:12px;line-height:1.5">Export your full library (recipes + nutrition data) as a JSON backup file. Import to restore it if your browser data is ever cleared.</p>
+        <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--text3);margin-bottom:8px">Backup</div>
+        <p style="font-size:12px;color:var(--text2);margin-bottom:12px;line-height:1.5">Saves one file holding everything the app keeps on <em>this device</em>: recipe edits, prices, receipts, favourites, plan, grocery ticks and tracker. Your Anthropic key and Supabase details are never included. Each device needs its own backup.</p>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button class="btn-library" onclick="exportLibrary()">⬇ Export library</button>
-          <button class="btn-library" onclick="document.getElementById('importFileInput').click()">⬆ Import library</button>
-          <input type="file" id="importFileInput" accept=".json" style="display:none" onchange="importLibrary(event)">
+          <button class="btn-library" id="btnBackup" onclick="backupEverything()">⬇ Back up everything</button>
+          <button class="btn-library" onclick="document.getElementById('restoreFileInput').click()">⬆ Restore from a backup</button>
+          <input type="file" id="restoreFileInput" accept=".json,application/json" style="display:none" onchange="restoreFromFile(event)">
         </div>
-        <p style="font-size:12px;color:var(--text2);margin:12px 0 8px;line-height:1.5">Bulk-normalise recipe ingredients: import a CSV with columns <code>row_key, qty, unit, ingredient, note</code>. Each filled row rebuilds a recipe's ingredient line (qty unit ingredient + prep note). Updates locally and patches your cloud library. Blank/untouched rows are skipped.</p>
+        <div id="backupStatus" role="status" style="font-size:12px;color:var(--text2);margin-top:10px;line-height:1.5"></div>
+      </div>
+      <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border)">
+        <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--text3);margin-bottom:8px">Recipe Library</div>
+        <p style="font-size:12px;color:var(--text2);margin:0 0 8px;line-height:1.5">Bulk-normalise recipe ingredients: import a CSV with columns <code>row_key, qty, unit, ingredient, note</code>. Each filled row rebuilds a recipe's ingredient line (qty unit ingredient + prep note). Updates locally and patches your cloud library. Blank/untouched rows are skipped.</p>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <button class="btn-library" onclick="document.getElementById('importIngCsvInput').click()">⬆ Import ingredient CSV</button>
           <input type="file" id="importIngCsvInput" accept=".csv" style="display:none" onchange="importRecipeIngredientsCsv(event)">
@@ -1884,68 +1888,195 @@ function restoreHiddenRecipes() {
   if (n) { n.style.display='inline'; setTimeout(()=>n.style.display='none', 2500); }
 }
 
-// ─── LIBRARY EXPORT / IMPORT ─────────────────────────────────────────────────
-function exportLibrary() {
-  const customRecipes = recipes.filter(r => !cloudRecipeIds.has(r.id));
-  const overrides = JSON.parse(localStorage.getItem('ds_overrides') || '{}');
-  const nutrition = JSON.parse(localStorage.getItem('ds_nutrition') || '{}');
-  const payload = {
-    version: 1,
-    exportedAt: new Date().toISOString(),
-    customRecipes,
-    overrides,
-    nutrition,
-    hiddenRecipes: [...hiddenRecipes],
-    fullData: Object.fromEntries(
-      Object.entries(RECIPE_FULL_DATA).filter(([id, v]) =>
-        v.nutrition || v.costPerPortion || v.ingredients?.length || v.method?.length || v.tips || v.storage
-      )
-    )
-  };
-  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `daily-shuffle-library-${new Date().toISOString().slice(0,10)}.json`;
-  a.click();
-  URL.revokeObjectURL(url);
-  showToast('Library exported!');
+// ─── BACKUP / RESTORE ────────────────────────────────────────────────────────
+// A backup is a verbatim copy of every ds_* value on this device, so state added
+// later is covered without touching this code. Only BACKUP_EXCLUDED stays out.
+// Values are kept as the raw strings localStorage holds: nothing is re-parsed,
+// so a restore is byte-for-byte. Checked by scripts/backup_test.mjs.
+const BACKUP_FORMAT = 'daily-shuffle-backup';
+const BACKUP_VERSION = 1;
+const BACKUP_EXCLUDED = ['ds_api_key', 'ds_supabase_url', 'ds_supabase_key'];
+
+function collectDeviceData() {
+  const data = {};
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k.startsWith('ds_') && !BACKUP_EXCLUDED.includes(k)) data[k] = localStorage.getItem(k);
+  }
+  return data;
 }
 
-function importLibrary(evt) {
+function backupDeviceName() {
+  const ua = navigator.userAgent;
+  const device = /iPhone/.test(ua) ? 'iphone'
+    : (/iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) ? 'ipad'
+    : /Android/.test(ua) ? 'android' : /Macintosh/.test(ua) ? 'mac' : /Windows/.test(ua) ? 'windows' : 'device';
+  // A home-screen app and the browser keep separate storage, so name them apart.
+  const installed = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+  return device + (installed ? '-app' : '-browser');
+}
+
+function buildBackup() {
+  const data = collectDeviceData();
+  // A private key must not travel inside something else either, such as one
+  // pasted into a recipe note by mistake.
+  const secrets = ['ds_api_key', 'ds_supabase_key'].map(k => localStorage.getItem(k)).filter(Boolean);
+  const leak = Object.keys(data).find(k => /sk-ant-[\w-]{20,}/.test(data[k]) || secrets.some(s => data[k].includes(s)));
+  if (leak) throw new Error(`a private key has been pasted into your saved data (${leak}). Remove it there, then try again.`);
+  return {
+    format: BACKUP_FORMAT,
+    version: BACKUP_VERSION,
+    createdAt: new Date().toISOString(),
+    device: backupDeviceName(),
+    itemCount: Object.keys(data).length,
+    data,
+  };
+}
+
+// Plain-English contents, shown after a backup and before a restore.
+function describeBackup(data) {
+  const size = k => {
+    try { const v = JSON.parse(data[k] || 'null'); return v ? (Array.isArray(v) ? v : Object.keys(v)).length : 0; }
+    catch(e) { return 0; }
+  };
+  const n = (count, one, many) => `${count} ${count === 1 ? one : many}`;
+  return [
+    n(size('ds_recipe_cache'), 'library recipe', 'library recipes'),
+    n(size('ds_custom_recipes'), 'recipe only on this device', 'recipes only on this device'),
+    n(size('ds_overrides'), 'saved recipe copy', 'saved recipe copies'),
+    n(size('ds_pricebook'), 'price', 'prices'),
+    n(size('ds_receipts'), 'receipt', 'receipts'),
+    n(size('ds_favourites'), 'favourite', 'favourites'),
+    n(Object.keys(data).filter(k => k.startsWith('ds_trk_day_')).length, 'tracker day', 'tracker days'),
+  ].join(', ');
+}
+
+function setBackupStatus(msg, ok = true) {
+  const el = document.getElementById('backupStatus');
+  if (el) { el.textContent = msg; el.style.color = ok ? 'var(--green)' : 'var(--accent)'; }
+}
+
+async function backupEverything() {
+  let backup, text, name;
+  try {
+    backup = buildBackup();
+    if (!backup.itemCount) throw new Error('there is nothing saved on this device yet.');
+    text = JSON.stringify(backup);
+    name = `daily-shuffle-backup-${trkTodayKey()}-${new Date().toTimeString().slice(0,5).replace(':','')}-${backup.device}.json`;
+  } catch(err) {
+    setBackupStatus('⚠ No backup made: ' + err.message, false);
+    return;
+  }
+  const contents = `${describeBackup(backup.data)} (${Math.max(1, Math.round(text.length / 1024))} KB)`;
+  const file = new File([text], name, { type: 'application/json' });
+  // Downloads are unreliable inside an iPhone home-screen app, so phones and
+  // tablets get the share sheet ("Save to Files") where it accepts the file.
+  if (matchMedia('(pointer: coarse)').matches && navigator.canShare && navigator.canShare({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file] });
+      setBackupStatus(`✓ Backup passed on as ${name}. Check it is where you chose to save it. Contains ${contents}.`);
+      return;
+    } catch(err) {
+      if (err.name === 'AbortError') { setBackupStatus('⚠ Cancelled: no backup was saved.', false); return; }
+      // Any other share failure falls through to an ordinary download.
+    }
+  }
+  const url = URL.createObjectURL(file);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000); // Safari reads it after click() returns
+  setBackupStatus(`✓ Backup sent to your downloads as ${name}. Check it is there. Contains ${contents}.`);
+}
+
+// Returns the values to restore, or throws without having changed anything.
+function readBackup(backup) {
+  if (!backup || backup.format !== BACKUP_FORMAT) throw new Error('this is not a Daily Shuffle backup.');
+  if (!(backup.version <= BACKUP_VERSION)) throw new Error('this backup was made by a newer version of the app. Reload the app and try again.');
+  const entries = Object.entries(backup.data || {});
+  if (!entries.length || entries.length !== backup.itemCount) throw new Error('the file is damaged: some of its contents are missing.');
+  if (entries.some(([k, v]) => !k.startsWith('ds_') || typeof v !== 'string')) throw new Error('the file is damaged: it holds something the app did not write.');
+  return Object.fromEntries(entries.filter(([k]) => !BACKUP_EXCLUDED.includes(k)));
+}
+
+// All or nothing: if any value can't be written, the device goes back as it was.
+function applyBackup(data) {
+  const before = collectDeviceData();
+  const replaceAll = values => {
+    // Clear first, or a nearly full device has no room for the incoming copy.
+    Object.keys(collectDeviceData()).forEach(k => localStorage.removeItem(k));
+    for (const [k, v] of Object.entries(values)) localStorage.setItem(k, v);
+  };
+  try {
+    replaceAll(data);
+    const now = collectDeviceData();
+    if (Object.keys(now).length !== Object.keys(data).length || Object.keys(data).some(k => now[k] !== data[k])) {
+      throw new Error('what was written did not match the backup');
+    }
+  } catch(err) {
+    replaceAll(before);
+    throw new Error(`${err.message}. Nothing on this device was changed.`);
+  }
+  // With personal cloud sync on, an older ds_last_sync would let loadFromSupabase()
+  // overwrite the restored data on the very next open.
+  if (supabaseUrl && supabaseKey) localStorage.setItem('ds_last_sync', new Date().toISOString());
+}
+
+function restoreFromFile(evt) {
   const file = evt.target.files[0];
+  evt.target.value = '';
   if (!file) return;
   const reader = new FileReader();
+  reader.onerror = () => setBackupStatus('⚠ Could not read that file. Nothing was changed.', false);
   reader.onload = e => {
     try {
-      const data = JSON.parse(e.target.result);
-      if (!data.version) throw new Error('Unrecognised file format.');
-      // Merge fullData into overrides so ingredients/method survive reload
-      let overrides = data.overrides || {};
-      if (data.fullData) {
-        for (const [id, fd] of Object.entries(data.fullData)) {
-          if (!overrides[id]) overrides[id] = {};
-          if (fd.ingredients?.length) overrides[id].ingredients = fd.ingredients;
-          if (fd.method?.length) overrides[id].method = fd.method;
-          if (fd.tips) overrides[id].tips = fd.tips;
-          if (fd.storage) overrides[id].storage = fd.storage;
-          if (fd.nutrition) overrides[id].nutrition = fd.nutrition;
-          if (fd.costPerPortion) overrides[id].costPerPortion = fd.costPerPortion;
-        }
+      let backup;
+      try { backup = JSON.parse(e.target.result); }
+      catch(err) { throw new Error('the file is damaged or is not a backup.'); }
+      if (backup && !backup.format && backup.version === 1 && backup.overrides) { importOldLibraryFile(backup); return; }
+      const data = readBackup(backup);
+      const when = new Date(backup.createdAt).toLocaleString();
+      if (!confirm(`Restore the backup from ${when} (${backup.device})?\n\nIt contains ${describeBackup(data)}.\n\nThis REPLACES everything the app has saved on this device, including anything added since that backup. Your Anthropic key stays. If you might want what is here now, cancel and back up first.`)) {
+        setBackupStatus('Restore cancelled. Nothing was changed.');
+        return;
       }
-      localStorage.setItem('ds_overrides', JSON.stringify(overrides));
-      if (data.nutrition) localStorage.setItem('ds_nutrition', JSON.stringify(data.nutrition));
-      if (data.customRecipes) localStorage.setItem('ds_custom_recipes', JSON.stringify(data.customRecipes));
-      if (data.hiddenRecipes) localStorage.setItem('ds_hidden_recipes', JSON.stringify(data.hiddenRecipes));
-      showToast('Library imported — reloading…');
-      setTimeout(() => location.reload(), 1200);
+      clearTimeout(_syncTimer);
+      applyBackup(data);
+      sessionStorage.setItem('ds_restored', `✓ Backup from ${when} restored`);
+      // Straight away: the page still holds the old data and could save it back.
+      location.reload();
     } catch(err) {
-      alert('Could not import: ' + err.message);
+      setBackupStatus('⚠ Not restored: ' + err.message, false);
     }
   };
   reader.readAsText(file);
-  evt.target.value = '';
 }
+
+// Files from the "Export library" button that "Back up everything" replaced.
+// They hold recipes and nutrition only.
+function importOldLibraryFile(data) {
+  if (!confirm('This is an older "Export library" file. It holds recipes and nutrition only, and replaces the recipe edits saved on this device. Continue?')) return;
+  // Merge fullData into overrides so ingredients/method survive reload
+  const overrides = data.overrides || {};
+  for (const [id, fd] of Object.entries(data.fullData || {})) {
+    if (!overrides[id]) overrides[id] = {};
+    if (fd.ingredients?.length) overrides[id].ingredients = fd.ingredients;
+    if (fd.method?.length) overrides[id].method = fd.method;
+    if (fd.tips) overrides[id].tips = fd.tips;
+    if (fd.storage) overrides[id].storage = fd.storage;
+    if (fd.nutrition) overrides[id].nutrition = fd.nutrition;
+    if (fd.costPerPortion) overrides[id].costPerPortion = fd.costPerPortion;
+  }
+  localStorage.setItem('ds_overrides', JSON.stringify(overrides));
+  if (data.nutrition) localStorage.setItem('ds_nutrition', JSON.stringify(data.nutrition));
+  if (data.customRecipes) localStorage.setItem('ds_custom_recipes', JSON.stringify(data.customRecipes));
+  if (data.hiddenRecipes) localStorage.setItem('ds_hidden_recipes', JSON.stringify(data.hiddenRecipes));
+  location.reload();
+}
+
 try { const g = localStorage.getItem('ds_grocery'); if(g) groceryChecked = new Set(JSON.parse(g)); } catch(e){}
 try { const f = localStorage.getItem('ds_favourites'); if(f) favourites = new Set(JSON.parse(f)); } catch(e){}
 try { const s = localStorage.getItem('ds_serving_overrides'); if(s) servingOverrides = JSON.parse(s); } catch(e){}
@@ -5532,6 +5663,8 @@ document.addEventListener('DOMContentLoaded',()=>{
   initApiKeyUI();
   // Restore the last generated plan so it persists across reloads ("set in stone").
   revivePlan();
+  const restored = sessionStorage.getItem('ds_restored');
+  if (restored) { sessionStorage.removeItem('ds_restored'); showToast(restored); }
   // Silently pull from Supabase if credentials exist and cloud data is newer
   loadFromSupabase(false);
 });

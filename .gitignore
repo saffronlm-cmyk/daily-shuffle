@@ -22,3 +22,6 @@ quantity_review*.csv
 recipes_dump.json
 sorted_ingredients.json
 ingredient_grams_updates.json
+
+# Backups made by the app: personal data, and this repo is public
+daily-shuffle-backup-*.json

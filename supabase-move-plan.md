@@ -1,6 +1,6 @@
 # Move all of Daily Shuffle's data into Supabase
 
-**Status, 2027-01-01:** Part A (steps 1-4) is done. Part B (steps 5-8) needs Saffron's go-ahead and hasn't started. Figures below are from the original plan; `ingredient-profile.md` has the current ones.
+**Status, 2027-01-01:** Part A (steps 1-4) is done. Step 5 was approved on 2027-01-01: 5a (backup) is built, 5b waits until every device is backed up. Steps 6-8 each need Saffron's yes. Figures below are from the original plan; `ingredient-profile.md` has the current ones.
 
 ## Context
 
