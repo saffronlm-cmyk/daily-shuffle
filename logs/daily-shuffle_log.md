@@ -69,11 +69,12 @@ All checks pass. 4,327 lines, 4,405 rows, 594 ingredients, all settled. No datab
 change to `index.html` or `sw.js`.
 
 ## Next Steps
-1. Ask Saffron whether to start Part B, step 5: the backup button, then the cloud copy wins.
+1. Saffron is starting Part B, step 5, in a new session. Ship it in two parts: the backup button
+   first; the cloud copy wins only after she confirms a backup from every device.
 2. Before step 6, take a fresh dump and rerun the sorter, the checks and `plant_mistakes.py`.
 
 ## Open Questions / Blockers
-Her go-ahead for Part B.
+PR #90 should be merged first, so the new session starts with the plan and the sorted names.
 
 ## Environment & Config Notes
 Branch `claude/happy-franklin-n0hp8f`, PR #90. No cache bump.
