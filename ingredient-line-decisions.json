@@ -745,13 +745,7 @@
    "lime wedges",
    "chilli, sliced"
   ],
-  "why": "four ingredients",
-  "questions": [
-   "How much of each",
-   "How much of each",
-   "",
-   ""
-  ]
+  "why": "read as the full amount of each, from the recipe (Saffron, 2027-01-01: judge these in context)"
  },
  "Juice of ½ large lime (or 1 small)": {
   "read_as": [
@@ -1016,66 +1010,42 @@
    "dash cinnamon",
    "dash ground ginger"
   ],
-  "why": "a dash of each",
-  "questions": [
-   "How much of each",
-   "How much of each"
-  ]
+  "why": "read as the full amount of each, from the recipe (Saffron, 2027-01-01: judge these in context)"
  },
  "dash salt & cinnamon": {
   "read_as": [
    "dash salt",
    "dash cinnamon"
   ],
-  "why": "a dash of each",
-  "questions": [
-   "How much of each",
-   "How much of each"
-  ]
+  "why": "read as the full amount of each, from the recipe (Saffron, 2027-01-01: judge these in context)"
  },
  "Handful of mint & coriander": {
   "read_as": [
    "handful of mint",
    "handful of coriander"
   ],
-  "why": "shared amount",
-  "questions": [
-   "How much of each",
-   "How much of each"
-  ]
+  "why": "read as the full amount of each, from the recipe (Saffron, 2027-01-01: judge these in context)"
  },
  "large handful fresh basil and parsley": {
   "read_as": [
    "large handful fresh basil",
    "large handful fresh parsley"
   ],
-  "why": "shared amount",
-  "questions": [
-   "How much of each",
-   "How much of each"
-  ]
+  "why": "read as the full amount of each, from the recipe (Saffron, 2027-01-01: judge these in context)"
  },
  "2 tbsp chopped pecans and pumpkin seeds": {
   "read_as": [
-   "pecans, chopped",
-   "pumpkin seeds"
+   "2 tbsp pecans, chopped",
+   "2 tbsp pumpkin seeds"
   ],
-  "why": "shared amount",
-  "questions": [
-   "How much of each: 2 tbsp in total",
-   "How much of each: 2 tbsp in total"
-  ]
+  "why": "read as the full amount of each, from the recipe (Saffron, 2027-01-01: judge these in context)"
  },
  "1 tsp garlic paste and ginger paste": {
   "read_as": [
-   "garlic paste",
-   "ginger paste"
+   "1 tsp garlic paste",
+   "1 tsp ginger paste"
   ],
-  "why": "shared amount",
-  "questions": [
-   "How much of each: 1 tsp in total",
-   "How much of each: 1 tsp in total"
-  ]
+  "why": "read as the full amount of each, from the recipe (Saffron, 2027-01-01: judge these in context)"
  },
  "Mix of chia seeds and pumpkin seeds": {
   "read_as": [
@@ -1756,5 +1726,65 @@
    "½ cup reduced fat Mexican blend shredded cheese (or dairy-free cheese to keep DF), or omit to keep DF"
   ],
   "why": "alternative"
+ },
+ "g Black Pepper, to taste": {
+  "read_as": [
+   "Black Pepper, to taste"
+  ],
+  "why": "stray \"g\" with no number; amount left blank (Saffron, 2027-01-01)"
+ },
+ "g Salt, to taste": {
+  "read_as": [
+   "Salt, to taste"
+  ],
+  "why": "stray \"g\" with no number; amount left blank (Saffron, 2027-01-01)"
+ },
+ "g almond butter": {
+  "read_as": [
+   "almond butter"
+  ],
+  "why": "stray \"g\" with no number; amount left blank (Saffron, 2027-01-01)"
+ },
+ "g avocado, for topping": {
+  "read_as": [
+   "avocado, for topping"
+  ],
+  "why": "stray \"g\" with no number; amount left blank (Saffron, 2027-01-01)"
+ },
+ "g chocolate chips (optional)": {
+  "read_as": [
+   "chocolate chips (optional)"
+  ],
+  "why": "stray \"g\" with no number; amount left blank (Saffron, 2027-01-01)"
+ },
+ "g cinnamon": {
+  "read_as": [
+   "cinnamon"
+  ],
+  "why": "stray \"g\" with no number; amount left blank (Saffron, 2027-01-01)"
+ },
+ "g cinnamon (optional)": {
+  "read_as": [
+   "cinnamon (optional)"
+  ],
+  "why": "stray \"g\" with no number; amount left blank (Saffron, 2027-01-01)"
+ },
+ "g maple syrup": {
+  "read_as": [
+   "maple syrup"
+  ],
+  "why": "stray \"g\" with no number; amount left blank (Saffron, 2027-01-01)"
+ },
+ "g strawberries": {
+  "read_as": [
+   "strawberries"
+  ],
+  "why": "stray \"g\" with no number; amount left blank (Saffron, 2027-01-01)"
+ },
+ "g yoghurt": {
+  "read_as": [
+   "yoghurt"
+  ],
+  "why": "stray \"g\" with no number; amount left blank (Saffron, 2027-01-01)"
  }
 }

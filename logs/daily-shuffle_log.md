@@ -4,6 +4,69 @@ Rolling log of Claude sessions on the Daily Shuffle project. Newest entry at the
 
 ---
 
+# Part A questions answered; gaps found in the Part A checks
+**Date:** 2027-01-01
+**Project:** Daily Shuffle — data model / Supabase move
+**Mode:** Rolling Log + GitHub Push
+**Status:** In Progress. Part B not started.
+
+---
+
+## Project Context
+Continues the 2026-12-31 entry (Part A, PR #90). Same session.
+
+## Session Goal
+Apply Saffron's three answers, and answer her question: what could be wrong with the Part A
+validation itself?
+
+## State Before This Session
+Part A reported every check passing, with 24 rows waiting on her.
+
+## What Was Done
+- Applied her answers. All 4,405 ingredient rows are now settled.
+- Deleted two empty recipes from Supabase at her request: `7007658f-59d5-42cf-b7f8-5a210521242f`
+  (Apple & Cinnamon Protein Porridge) and `4e81af09-6196-4573-937a-2434f22701c5` (Whole Roast
+  Chicken). Both had no ingredients, method or macros, and no food log or saved meal used them.
+  The table went from 347 rows to 345.
+- Tested the checks by planting 12 kinds of mistake, 20 times each. Amount errors are caught;
+  wrong ingredients, tsp/tbsp swaps and wrong weights are not. Table in `ingredient-profile.md`.
+- Read 110 random lines from the 550 difficult ones. One misread (coriander "plus extra for
+  garnish") and one debatable ("chilli powder (gochugaru or similar)").
+
+## Files & Artifacts
+| File | Description | Status | Path |
+|---|---|---|---|
+| ingredient-line-decisions.json | 7 shared-amount lines and 10 stray "g" lines settled | Modified | root |
+| ingredient_cases.json | Two examples changed to match | Modified | scripts/ |
+| ingredient-profile.md, CLAUDE.md | Answers and known gaps recorded | Modified | root |
+
+## Decisions & Reasoning
+- **Shared amounts are judged in context, not sent to her** (Saffron). All seven were read as the
+  full amount of each.
+- **Stray "g" lines stay blank** (Saffron). New ones still become a question.
+- **The gaps were recorded, not fixed.** She asked what they were; fixing them is the proposal.
+
+## Current State (end of session)
+All scripted checks pass, but passing proves less than the 2026-12-31 entry implied.
+
+## Next Steps
+1. With her OK, close the gaps: re-read units and ingredient names independently, check background
+   weights, and fix the faults listed in `ingredient-profile.md`. Re-run the planted mistakes.
+2. Then step 5 (backup button, cloud copy wins), if she approves Part B.
+
+## Open Questions / Blockers
+Whether to close the gaps first (recommended) or start step 5 alongside.
+
+## Environment & Config Notes
+Branch `claude/happy-franklin-n0hp8f`, PR #90. No app code changed, no cache bump.
+
+## Notes & Gotchas
+- The deleted recipes may still show on her devices: the app keeps its own copy in
+  `ds_custom_recipes`. Deleting them in the app clears that copy.
+- The planted-mistake script was a throwaway. It belongs in `scripts/` if step 1 goes ahead.
+
+---
+
 # Supabase move planned; Part A (sorting every ingredient line) done
 **Date:** 2026-12-31
 **Project:** Daily Shuffle — data model / Supabase move

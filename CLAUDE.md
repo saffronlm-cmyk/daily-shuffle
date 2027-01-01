@@ -193,7 +193,9 @@ Single user (Saffron), no auth, deployed as static files.
 Approved by Saffron 2026-12-31. The goal: one online database holds everything, and nothing is
 hard-coded or device-only (except the Anthropic key, which never leaves the device).
 
-- **Part A, sort the ingredients** - done. Files and checks above; nothing live has changed.
+- **Part A, sort the ingredients** - done, but the checks have known gaps (background weights,
+  tsp/tbsp, wrong ingredient): see "Known gaps" in `ingredient-profile.md`. Close them before
+  step 6 loads anything.
 - **Part B, put it to work** - **needs her go-ahead, not started.** (5) full backup button and
   make the cloud copy win: today `applyOverrides()` always prefers the device's copy, so
   database corrections would be hidden; (6) load the sorted rows into new tables

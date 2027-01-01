@@ -4,7 +4,7 @@ What is in the recipe library's ingredient lines, every oddity found, and what h
 Part A of the move to Supabase. Nothing in the app or the database uses this yet.
 
 **Measured 2026-12-31 against the live database:** 4,327 lines in 334 recipes became 4,405
-ingredient rows and 594 ingredients. 4,381 rows are settled, 24 carry a question, and one line
+ingredient rows and 594 ingredients. Every row is settled, and one line
 was a heading saved as an ingredient ("Optional:"). Counts move as recipes are added, so rerun
 rather than quoting these.
 
@@ -20,7 +20,7 @@ Rows counted from the sorted result. A row can appear more than once.
 | Same thing named twice | - | Kept once | "scallions or green onions" → spring onions |
 | Several ingredients in one line | 50 lines | One row each | "water + 1 tsp arrowroot" → two rows |
 | "Each" | 3 lines | Full amount to every one | "1 tbsp each garlic and ginger" |
-| One amount shared, no "each" | 7 lines | Split and marked as a question | "2 tbsp chopped pecans and pumpkin seeds" |
+| One amount shared, no "each" | 7 lines | Split, then judged in context | "2 tbsp chopped pecans and pumpkin seeds" |
 | Ranges | 98 | Midpoint, both ends kept | "2-3 cloves" → 2½ garlic cloves (2-3) |
 | Range with no neat midpoint | 2 | The range itself is shown | "1/4-1/3 of an onion" → ¼-⅓ onion |
 | Two measurements | 198 | Metric is the amount, the other stays in brackets | "115g (½ cup)" → 115 g (½ cup) |
@@ -29,7 +29,7 @@ Rows counted from the sorted result. A row can appear more than once.
 | Pack sizes | a few | Packs and size both kept | "4 x 5oz cans tuna" → 4 tins tuna (142 g each; 5 oz each) |
 | Juice or zest of a fruit | 77 | The fruit, with juiced or zested as preparation | "Juice of 1/2 lime" → ½ lime, juiced |
 | Measured juice or zest | - | Its own ingredient | "2 tbsp lime juice" → lime juice |
-| Unit with no number | 10 | Stray unit removed, marked as a question | "g cinnamon" |
+| Unit with no number | 10 | Stray unit removed, amount blank. A new one becomes a question | "g cinnamon" |
 | Pounds, ounces, inches | - | Converted, original in brackets | "1 lb" → 454 g (1 lb) |
 | Ounces of milk or stock | 3 | Read as fluid ounces | "32 oz veggie broth" → 946 ml (32 oz) |
 | "a few tbsp" | 1 | Read as 3, original wording kept in the note | "a few tbsp breadcrumbs" |
@@ -67,15 +67,39 @@ answer, rechecked against the original line and kept), `rule`, `ai`, or `saffron
 
 The least certain calls have `confidence` = `low`: read those first if something looks wrong.
 
-## Still open
+## Settled by Saffron, 2027-01-01
 
-- **One amount shared by two ingredients** (7 lines): Green Goddess Chicken Prep Mix, Crispy
-  Tempeh Rice and Cucumber Salad, Vietnamese Noodles with Lemongrass Chicken, Thai Prawn Meatball
-  Bowl, Pumpkin Candy Apple Salad, Vegan Blueberry Protein Pancakes, Sticky Toffee Date Oats.
-- **Stray "g" with no number** (10 lines): Basic Oat Flour Pancakes, BBQ Chicken Stuffed Sweet
-  Potatoes, 4 Ingredient Date Balls.
-- **Two recipes have no ingredients at all**: Apple & Cinnamon Protein Porridge, Whole Roast Chicken.
-- 32 rows have no background weight ("1 pack taco seasoning"). They stay blank rather than guessed.
+- **One amount shared by two ingredients** (7 lines): judge these in context. All seven read best
+  as the full amount of each, so "2 tbsp chopped pecans and pumpkin seeds" is 2 tbsp of both.
+- **Stray "g" with no number** (10 lines): amount left blank.
+- **Two recipes with no ingredients** (Apple & Cinnamon Protein Porridge, Whole Roast Chicken):
+  deleted from the database. She will add them again.
+
+## Known gaps in the checks
+
+Found by planting mistakes in the sorted data and seeing whether any check objected (20 per kind).
+
+| Planted mistake | Caught |
+|---|---:|
+| Amount doubled | 20 |
+| "cooked" or "dried" dropped | 19 |
+| Alternative buried in a note | 4 |
+| Wrong ingredient, line sorted by rule | 1 |
+| Range uses the low end | 1 |
+| Wrong ingredient, line settled by reading | 0 |
+| tsp and tbsp swapped | 0 |
+| "cooked" filed as an instruction | 0 |
+| Background weight three times too big | 0 |
+| Estimate labelled as stated | 0 |
+| Wrong family | 0 |
+| Question marked settled | 0 |
+
+Faults already visible in the data and **not yet fixed**:
+- "1/2 tin (400g) chickpeas, drained" is weighed as 400 g: half a tin is about 200 g, less drained.
+- Drained tins are weighed with their liquid when the recipe gives the tin size.
+- The 5 g garnish default is applied to real portions: rice, tortillas, bread and guacamole "to serve".
+- Cooked and dry rice share one weight per cup (185 g).
+- "1 cup coriander, plus extra for garnish" marks the whole cup as garnish.
 
 ## Limits
 
