@@ -28,6 +28,8 @@ Think of it as a set of linked spreadsheets:
 
 - **Ingredients** - one row per ingredient: name, aisle, price, weight of one item, link to its macros. Correct garlic once and every recipe follows.
 - **Other names** - "garlic clove" and "minced garlic" both point to garlic.
+- **Weights** - what each ingredient weighs by measure: a clove of garlic 5 g, a tablespoon 8.4 g, and where the figure came from.
+- **Measures** - every way of writing a unit and what it means: "tb" and "tablespoon" are both tbsp, 1 lb is 454 g, a handful is 30 g unless the ingredient has its own figure.
 - **Recipe lines** - one row per line of each recipe: amount, unit, which ingredient, and your original wording beside it.
 - **To check** - an automatic list of anything missing or unclear, so problems find you.
 - **Your settings and lists** - favourites, plan, grocery ticks, targets, receipts.
@@ -151,7 +153,7 @@ You don't review a CSV. I bring you only the few questions I can't settle, plus 
 
 > **Check:** a backup restores everything it should, and never contains your Anthropic key. An edit made in the app reaches Supabase, a correction made in Supabase reaches the app, and a failed save keeps your edit.
 
-**6. Load the sorted data into Supabase.** Any recipe that changed since Part A is sorted again first. Your original wording is kept beside every line.
+**6. Load the sorted data into Supabase.** Any recipe that changed since Part A is sorted again first. Your original wording is kept beside every line. Names, weights and measures all become tables (added 2027-01-01 at Saffron's suggestion), so a correction to any of them reaches every recipe without editing code. Only the way amounts are read, such as "2-3" or "1 ½", stays as rules, because there is no end to the numbers people can write.
 
 > **Check:** the number of rows loaded matches Part A exactly, a sample read back from Supabase is identical, and your original recipe text is unchanged. A trial load runs first and is undone, to prove it can be reversed.
 
@@ -216,14 +218,18 @@ Sorting happens in the app when you save, not inside the database. That uses the
 
 **Step 5 ships in two parts**, each its own PR, because an app change only reaches her phone once it is merged and deployed. (a) The backup button, with restore tested. She then presses it on every device and keeps the files. (b) Only after she confirms that: the cloud copy wins. Two empty recipes, Apple & Cinnamon Protein Porridge and Whole Roast Chicken, were deleted from the database on 2027-01-01 at her request; a device copy must not put them back.
 
-**Step 6**: tables `ingredients`, `ingredient_aliases`, `recipe_ingredients` (with the Part A output fields) and view `ingredient_issues`. `ingredient_sections` is not altered. Replaces the approved but unapplied `ingredient_grams` column. Saffron has waived the usual review CSV; the step 4 tests stand in for it. Re-runs never overwrite confirmed rows.
+**Step 6**: tables `ingredients`, `ingredient_aliases`, `measures`, `ingredient_weights`, `recipe_ingredients` (with the Part A output fields) and view `ingredient_issues`.
+- `measures`: wording, unit, kind (mass / volume / spoon / vague / count), metric equivalent, default grams. From `UNITS`, `MASS`, `VOL` and `LOOSE_G` in `sort_ingredients.py` and `VAGUE` in `normalise_quantities.py`.
+- `ingredient_weights`: ingredient **or** family, measure, optional state or size (cooked, drained, large), grams, source (`usda` / `plan` / `estimate` / `ai_estimate` / `saffron`). From `DENSE`, `FAMILY_DENSE`, `PIECE`, `UNIT_ITEM`, `TIN`, `DRAINED`, `EGG`, `COOKED_CUP`, `LEAF_CUP`, `PORTION`, `FAMILY_SERVING` and the tables they fall back to in `normalise_quantities.py`. The most specific row wins: ingredient before family, with state before without.
+- **A weight the recipe states is stored on its line and never recalculated.** Every other weight is worked out from these two tables, so one correction reaches every recipe.
+- Check: weights worked out from the tables match Part A's for every row. `weight_reference.csv` stays outside, as the checker's independent figures. `ingredient_sections` is not altered. Replaces the approved but unapplied `ingredient_grams` column. Saffron has waived the usual review CSV; the step 4 tests stand in for it. Re-runs never overwrite confirmed rows.
 
 **Step 7**: one shared `structureIngredients()` for `parseWithAI()`, `addRecipe()`, `saveRecipeEdits()` and `importRecipeIngredientsCsv()`. Stop `prefillForm()` flattening the AI's split into `f-ingredients-full` for `parseQty()` to re-read.
 - **Flow:** local rules and known aliases first, then line checks, then one `claudeRequest()` per recipe holding only the unknown or failing lines plus the whole ingredient list for context and the candidate names from the same families. Recheck the reply with the same line checks. Save never waits on the AI: write the recipe first, then its rows.
 - **Ported from `check_sorted_ingredients.py`:** name justified by the original's words, every (number, unit) pair present, range midpoint, "or"/"sub"/"/" has an alternative, state words not in `prep`, weight within plausible bounds. Library-wide checks stay in Python.
 - **Justifying a new name:** `ingredient_meanings.json` can't know a new ingredient, and the AI must not vouch for itself. A new ingredient whose name isn't in the line's own words saves as "To check" (for example a translation such as "aubergine" for "eggplant").
 - **Where a new wording is remembered:** a row in the Supabase table `ingredient_aliases` (wording, the one ingredient it means, who decided, confidence), plus a row in `ingredients` if the ingredient itself is new. Step 6 fills both from `ingredient-mapping.csv` and `ingredient-names.csv`. From then on the tables are the master and the CSVs are history; the Python scripts must read an export of the tables, so the two can't drift apart.
-- **Provenance:** new rows in `ingredients` / `ingredient_aliases` carry `decided_by = 'ai'` and a confidence; her corrections are `decided_by = 'saffron'` and are never overwritten. New weights use `grams_source = 'ai_estimate'`. Only high-confidence wordings that pass the checks are reused automatically; the rest stay on that one line.
+- **Provenance:** new rows in `ingredients` / `ingredient_aliases` carry `decided_by = 'ai'` and a confidence; her corrections are `decided_by = 'saffron'` and are never overwritten. A new ingredient's weight goes into `ingredient_weights` with source `ai_estimate`, and an unfamiliar unit into `measures`, on the same terms. Only high-confidence wordings that pass the checks are reused automatically; the rest stay on that one line.
 - **Status per line:** `settled`, `to_check` or `waiting` (offline, no key, failed call). `waiting` lines retry when the app next opens online, a limited number of times, then become `to_check`. A retry never overwrites a row edited since.
 - `flagCanonTerms()`'s rule still holds: `ingredient_sections` keeps the typed wording, and only the sorted rows use the agreed name.
 - Run the JavaScript and Python versions against the same `ingredient_cases.json` and `ingredient_weight_cases.json`, so they can't drift apart. Sorting in the database was rejected: it needs a server-side key.

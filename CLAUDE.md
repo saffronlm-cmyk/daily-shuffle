@@ -205,7 +205,8 @@ hard-coded or device-only (except the Anthropic key, which never leaves the devi
 - **Part B, put it to work** - **needs her go-ahead, not started.** (5) full backup button and
   make the cloud copy win: today `applyOverrides()` always prefers the device's copy, so
   database corrections would be hidden; (6) load the sorted rows into new tables
-  `ingredients`, `ingredient_aliases` and `recipe_ingredients`; (7) sort new recipes in the app
+  `ingredients`, `ingredient_aliases`, `measures`, `ingredient_weights` and `recipe_ingredients`
+  (weights and units are data too, not code); (7) sort new recipes in the app
   at save time, **seamlessly**: saving never stops to ask her anything, the AI settles unfamiliar
   wording, and doubtful lines go to a "To check" list; (8) switch the grocery list and costs over, then move the remaining
   device-only and hard-coded data. Receipts go last, after she decides on a login.

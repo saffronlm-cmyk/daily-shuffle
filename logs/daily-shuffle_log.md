@@ -60,6 +60,8 @@ wrong weights and more.
 - **New uploads must be seamless** (Saffron). Saving never stops to ask a question: the AI settles
   new wording and weights, labelled as its own, and doubtful lines go to an optional "To check" list.
   This replaces the earlier idea of asking "Not seen before: gochugaru. Add it?".
+- **Weights and units become tables too, not just names** (Saffron spotted this). They sit in Python
+  dictionaries today, which the plan had missed. Step 6 now adds `ingredient_weights` and `measures`.
 - **30% tolerance against USDA.** Household measures vary by about that much between sources.
 - **`quantity-normalisation-plan.md` rules were kept.** The 5 g garnish default now applies only to
   garnishes, which is how the plan words it.
