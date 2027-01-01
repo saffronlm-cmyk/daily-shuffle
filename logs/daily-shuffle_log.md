@@ -38,9 +38,13 @@ wrong weights and more.
 - Moved the planted-mistake test into `scripts/plant_mistakes.py`: 288 of 300 caught on fresh lines.
 - Wrote the learning document: https://claude.ai/artifact/X9HQXiGViZUTiiYPENZoFJ
 
+- She asked whether new uploads get all this. Not yet: it is step 7. She wants them seamless, so
+  step 7 was rewritten and the plan saved to the repo as `supabase-move-plan.md`.
+
 ## Files & Artifacts
 | File | Description | Status | Path |
 |---|---|---|---|
+| supabase-move-plan.md | The full plan, with the new step 7 | Created | root |
 | sort_ingredients.py | Weight corrections, drained tins, portions | Modified | scripts/ |
 | check_sorted_ingredients.py | Rebuilt checks | Modified | scripts/ |
 | plant_mistakes.py | Measures what the checks catch | Created | scripts/ |
@@ -53,6 +57,9 @@ wrong weights and more.
 ## Decisions & Reasoning
 - **The checker's two files are never filled in from the sorter's output.** Otherwise it agrees with
   itself, which was the original fault.
+- **New uploads must be seamless** (Saffron). Saving never stops to ask a question: the AI settles
+  new wording and weights, labelled as its own, and doubtful lines go to an optional "To check" list.
+  This replaces the earlier idea of asking "Not seen before: gochugaru. Add it?".
 - **30% tolerance against USDA.** Household measures vary by about that much between sources.
 - **`quantity-normalisation-plan.md` rules were kept.** The 5 g garnish default now applies only to
   garnishes, which is how the plan words it.

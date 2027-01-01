@@ -113,6 +113,8 @@ Single user (Saffron), no auth, deployed as static files.
     dominant form, previously unparsed, so the whole line fell through as the
     ingredient name) and collapses ranges (`3–4 tbsp`) to their **midpoint**, per the
     plan's §3. Keep the two in step.
+  - `supabase-move-plan.md` - the eight-step plan for moving all data into Supabase, with the check
+    each step must pass. Read before starting any Part B step.
   - `ingredient-profile.md` - every oddity in the ingredient lines, how each is handled, and
     what is still open. Read before touching ingredient names, amounts or notes.
   - `MONETIZATION.md` — monetization + rollout roadmap (strategy, phases, tasks with
@@ -194,7 +196,7 @@ Single user (Saffron), no auth, deployed as static files.
 
 ## Active workstream: move all data into Supabase
 
-Approved by Saffron 2026-12-31. The goal: one online database holds everything, and nothing is
+Full plan: `supabase-move-plan.md`. Approved by Saffron 2026-12-31. The goal: one online database holds everything, and nothing is
 hard-coded or device-only (except the Anthropic key, which never leaves the device).
 
 - **Part A, sort the ingredients** - done, and its checks were rebuilt on 2027-01-01 after planted
@@ -204,7 +206,8 @@ hard-coded or device-only (except the Anthropic key, which never leaves the devi
   make the cloud copy win: today `applyOverrides()` always prefers the device's copy, so
   database corrections would be hidden; (6) load the sorted rows into new tables
   `ingredients`, `ingredient_aliases` and `recipe_ingredients`; (7) sort new recipes in the app
-  at save time; (8) switch the grocery list and costs over, then move the remaining
+  at save time, **seamlessly**: saving never stops to ask her anything, the AI settles unfamiliar
+  wording, and doubtful lines go to a "To check" list; (8) switch the grocery list and costs over, then move the remaining
   device-only and hard-coded data. Receipts go last, after she decides on a login.
 - Display rules she set: lower-case names, plural by amount, small fractions for spoons, cups
   and counts, metric first with the second measurement kept in brackets.
