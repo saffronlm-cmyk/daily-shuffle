@@ -4,6 +4,94 @@ Rolling log of Claude sessions on the Daily Shuffle project. Newest entry at the
 
 ---
 
+# Supabase move step 5a: "Back up everything" and restore
+**Date:** 2027-01-01
+**Project:** Daily Shuffle — data model / Supabase move
+**Mode:** Rolling Log + GitHub Push
+**Status:** In Progress. 5a built and tested, draft PR open. 5b waits on Saffron.
+
+---
+
+## Project Context
+Part B of `supabase-move-plan.md`. Saffron approved **step 5 only**, in two PRs. Part A: see the entry below.
+
+## Session Goal
+5a: a backup button covering everything on the device except the Anthropic key and Supabase
+credentials, and a restore that works. Then stop until she has backed up every device.
+
+## State Before This Session
+PR #90 merged. "Export library" saved recipes and nutrition only: no prices, receipts, favourites,
+plan, grocery ticks, tracker or targets.
+
+## What Was Done
+- Replaced Export/Import library with Settings → Backup: `backupEverything()` and
+  `restoreFromFile()`. A backup is every `ds_*` value copied verbatim, minus `BACKUP_EXCLUDED`.
+- Restore checks the file first, asks, replaces everything or nothing, verifies, then reloads.
+- Phones get the share sheet ("Save to Files"); otherwise, or if sharing fails, a download.
+- Wrote `scripts/backup_test.mjs`: 27/27 checks pass, 14/14 planted faults caught with `--plant`.
+  Smoke test 5/5, 3/3 script blocks parse, drift check clean.
+- Database only read. 317 ready recipes, 345 in total; `ingredient_sections` md5 is the same
+  before and after: `66b77822fc5bba9172bfefd7cc7c1b3f` (query under Environment).
+
+## Artifacts Produced / Modified
+
+| File | What it is | Status | Location |
+|------|------------|--------|----------|
+| index.html | Backup section and restore; export/import removed | Modified | root |
+| sw.js | Cache v53 → v54 | Modified | root |
+| backup_test.mjs | The checks and planted faults | Created | scripts/ |
+| README.md | How to run the test | Modified | scripts/ |
+| CLAUDE.md, supabase-move-plan.md | Status and backup rules | Modified | root |
+| .gitignore | Ignores `daily-shuffle-backup-*.json` (the repo is public) | Modified | root |
+
+## Decisions & Reasoning
+- **Copy raw strings, not a list of known fields**: new keys are then covered automatically.
+- **Only `ds_*` keys**: GitHub Pages sites on one account share browser storage, so other apps'
+  data may sit alongside.
+- **Restore replaces, not merges**: merging would mix old and new with no way to tell.
+- **The unused Edamam key is included if present**: she asked for everything except the named ones.
+- **A pasted `sk-ant-` key blocks the backup** and names the item, rather than altering her data.
+- **Restore sets `ds_last_sync` to now when personal sync is on**, or `loadFromSupabase()` would
+  overwrite the restored data on the next open.
+
+## Current State (end of session)
+5a works in Chromium. Nothing about which recipe copy wins has changed yet.
+
+## Next Steps
+1. Saffron merges the 5a PR and backs up each device. **Do not start 5b until she says every device
+   is done.**
+2. 5b, on a fresh branch from `main`, its own PR. Things found while reading the code:
+   - **How a deleted recipe comes back:** the background refresh and `retryLoadRecipes()` keep any
+     recipe the cloud no longer returns as "custom", and `saveCustom()` then stores it in
+     `ds_custom_recipes`. A uuid id missing from the cloud means deleted, not custom.
+     But 17 rows are `review` or `custom`, and the app only fetches `ready`: ask the cloud for the
+     id's status before calling it deleted.
+   - `saveOverrides()` writes every recipe, not just the edited one, and `migrateLocalRecipes()`,
+     `syncLocalRecipes()` and `getLibraryPayload()` call it too. So most overrides are stale copies.
+   - `syncLocalRecipes()` POSTs any recipe with a numeric id. An old backup, or one device's file
+     restored on another, could create duplicates: compare before posting.
+   - `loadFromSupabase()` can bring back old overrides from `user_library` (one row, 2026-04-27).
+   - `deleteRecipe()` never checks `res.ok`; `tips` and `storage` have no column yet.
+3. Plan checks for 5b: an app edit reaches Supabase, a Supabase correction reaches the app, a failed
+   save keeps the edit; plus the two deleted recipes stay deleted, and planted faults.
+
+## Open Questions / Blockers
+Waiting on her backups. Step 6 needs a separate yes.
+
+## Environment & Config Notes
+Branch `claude/kind-brown-umlu3j`. Cache v54. The sandbox can't reach Supabase over HTTP, only
+through the connector. Fingerprint query: `select md5(string_agg(id::text ||
+coalesce(ingredient_sections::text,''), '|' order by id)) from recipes`.
+
+## Notes & Gotchas
+- **Not tested on a real iPhone or in Safari**: only Chromium is available here, with a stand-in
+  share sheet.
+- On an iPhone the home-screen app and Safari keep separate data: each needs its own backup.
+- **"Sync all edits to library" can overwrite newer cloud recipes with old device copies.** She
+  should not press it before 5b.
+
+---
+
 # Part A checks rebuilt, weights corrected, learning document written
 **Date:** 2027-01-01
 **Project:** Daily Shuffle — data model / Supabase move
