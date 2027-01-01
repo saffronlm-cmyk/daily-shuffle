@@ -23,7 +23,7 @@ Project: `jsxcctrskkkxgdxfaduo` (hardcoded in `index.html` as `RECIPE_LIB_URL`).
 
 | Table | What it holds | Keying / notes |
 |---|---|---|
-| `recipes` | Recipe library (~327 rows; `import_status='ready'` ≈ 305) | `ingredient_sections` jsonb (free text); `review_flags`; `ingredient_grams` is superseded and will not be created: see "move all data into Supabase" in CLAUDE.md |
+| `recipes` | Recipe library (~327 rows; `import_status='ready'` ≈ 305) | `ingredient_sections` jsonb (free text); `review_flags`; `ingredient_grams` is superseded and will not be created: see "move all data into Supabase" in CLAUDE.md. `tips`, `storage` (text) added 2027-01-01. The app notices a change by comparing values, and sets `updated_at` on its own saves: set `updated_at = now()` on bulk updates too |
 | `staple_products` | Generic ingredient macros grounding AI estimates (~179 rows) | per-100 g macros, expanded via usda_staples.py, then hand-added label-verified products |
 | `food_log`, `day_meta`, `saved_meals` | Tracker state | date/id-keyed, upserted with `Prefer: resolution=merge-duplicates` |
 | `user_library` | Cross-device sync blob (price book etc.) | row `id='default'`; belongs to the personal-creds path — rarely touched |

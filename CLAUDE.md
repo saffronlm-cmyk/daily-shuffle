@@ -51,6 +51,9 @@ Single user (Saffron), no auth, deployed as static files.
     skill.
   - **`backup_test.mjs`** — tests "Back up everything" and restore.
     `node scripts/backup_test.mjs`, plus `--plant` after changing either. Offline.
+  - **`online_copy_test.mjs`** — tests that the online recipe is the real one: edits, failed
+    saves, choices, deletions, against a pretend Supabase. `node scripts/online_copy_test.mjs`,
+    plus `--plant` after changing any recipe save or refresh code. Offline.
   - **`claude_md_drift.mjs`** — checks this file against the repo for mechanical
     drift (tabs, script files, root data files, canonicalise copies, sw.js hosts).
     `node scripts/claude_md_drift.mjs`. Runs in `ship-check` and in the weekly
@@ -173,6 +176,19 @@ Single user (Saffron), no auth, deployed as static files.
   `ds_supabase_key`) stays out: **add any new credential key there.** Restore replaces the
   device's data, all or nothing, and keeps those three. It replaced "Export/Import library";
   old export files still load.
+- **The online copy of a recipe is the real one** (step 5b). `ds_recipe_cache*` is a spare for
+  no signal. Every change to an online recipe goes through **`queueEdit(id, changes)` then
+  `sendEdit(id)`**: the edit stays in `ds_recipe_edits` until the database returns the saved row,
+  and only changed fields are sent. Never PATCH `recipes` any other way. Things to know:
+  - Row security lets the app see only `import_status='ready'` rows, so **a save to a deleted
+    recipe answers 200 and changes nothing**: check the returned rows, not just `res.ok`.
+  - `buildIngredientSections()` puts unchanged ingredient lines back exactly as stored.
+  - `ds_overrides` now holds device-only recipes (numeric id). Old copies of online recipes, and
+    any a restored backup brings back, are moved by `compareOldCopies()` to `ds_recipe_choices`,
+    where she chooses. A uuid that is missing online means deleted, never "custom": it goes to
+    `ds_removed_recipes` and is never uploaded by itself.
+  - **The app's Delete button can't delete online** (row security refuses it), so it only hides
+    the recipe on that device, and says so.
 - **Bundled Supabase project** (`jsxcctrskkkxgdxfaduo`, hardcoded as
   `RECIPE_LIB_URL`/`RECIPE_LIB_KEY` in `index.html`): backs the recipe library **and** the
   Tracker (`recipes`, `staple_products` (~179 rows — 167 after the USDA expansion, plus
@@ -210,10 +226,7 @@ hard-coded or device-only (except the Anthropic key, which never leaves the devi
   mistakes showed they missed most errors. What they still can't see is under "How far to trust
   this" in `ingredient-profile.md`.
 - **Part B, put it to work** - step 5 approved 2027-01-01; **steps 6-8 each need her yes**.
-  Step 5 ships as two PRs: **5a**, the backup button, is built; **5b**, the cloud copy wins,
-  waits until she confirms every device is backed up. (5) full backup button and
-  make the cloud copy win: today `applyOverrides()` always prefers the device's copy, so
-  database corrections would be hidden; (6) load the sorted rows into new tables
+  Step 5 is built: **5a**, the backup button (merged), and **5b**, the cloud copy wins. Next: (6) load the sorted rows into new tables
   `ingredients`, `ingredient_aliases`, `measures`, `ingredient_weights` and `recipe_ingredients`
   (weights and units are data too, not code); (7) sort new recipes in the app
   at save time, **seamlessly**: saving never stops to ask her anything, the AI settles unfamiliar

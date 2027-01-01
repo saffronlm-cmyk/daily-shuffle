@@ -21,11 +21,22 @@ sheet and personal sync. Offline, sandbox-safe:
 
 ```bash
 node scripts/backup_test.mjs           # the checks
-node scripts/backup_test.mjs --plant   # also breaks copies of the app on purpose (~5 minutes)
+node scripts/backup_test.mjs --plant   # also breaks copies of the app on purpose
 ```
 
 Run after any change to backup or restore. If it reports a key with no value, a new `ds_*` key
 was added to the app: add it to `deviceData()` in the script.
+
+## Online recipe test (`online_copy_test.mjs`)
+
+Runs the app against a pretend Supabase with the real one's rules, and checks that edits go up,
+corrections come down, failed saves are kept, old device copies become a choice, and deleted
+recipes stay deleted. Offline, sandbox-safe:
+
+```bash
+node scripts/online_copy_test.mjs           # the checks (~10 seconds)
+node scripts/online_copy_test.mjs --plant   # also breaks copies of the app on purpose
+```
 
 ## CLAUDE.md drift check (`claude_md_drift.mjs`)
 
