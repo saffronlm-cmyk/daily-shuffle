@@ -4,6 +4,248 @@ Rolling log of Claude sessions on the Daily Shuffle project. Newest entry at the
 
 ---
 
+# Part A checks rebuilt, weights corrected, learning document written
+**Date:** 2027-01-01
+**Project:** Daily Shuffle — data model / Supabase move
+**Mode:** Rolling Log + GitHub Push
+**Status:** Part A complete on draft PR #90. Part B not started: it needs Saffron's go-ahead.
+
+---
+
+## Project Context
+Continues the entry below (same session). She said yes to closing the gaps before Part B, and asked
+for a document on how Part A was done, where it went wrong and how it was corrected.
+
+## Session Goal
+Make the checks catch the mistakes they missed, correct the background weights, reread the
+difficult lines, and write the document.
+
+## State Before This Session
+Every check passed, but planted mistakes showed they missed wrong ingredients, tsp/tbsp swaps,
+wrong weights and more.
+
+## What Was Done
+- Built `weight_reference.csv` from USDA SR28 (278 figures, 208 ingredients), taken as plain data
+  from the npm package `fda-nutrient-database`. Nothing from the package was installed or run.
+- Corrected 332 background weights, 75 by double or more. Tins are weighed drained, half a tin is
+  half, cooked rice has its own weight, and no-amount portions "to serve" are a person's portion
+  (`grams_per: "person"`).
+- Rebuilt `check_sorted_ingredients.py`: names must be justified by the recipe's own words, amounts
+  and units are read again separately, and weights are compared with USDA and the plan's defaults.
+- Read the remaining 447 difficult lines. The new checks still found faults in lines just read:
+  "Rice, soba or vermicelli noodles" filed as rice, zest lost from "1 lemon, juice and zest",
+  "cooked and cooled" rice weighed dry, and a stand-in for fennel buried in a note. All fixed.
+- Moved the planted-mistake test into `scripts/plant_mistakes.py`: 288 of 300 caught on fresh lines.
+- Wrote the learning document: https://claude.ai/artifact/X9HQXiGViZUTiiYPENZoFJ
+
+- She asked whether new uploads get all this. Not yet: it is step 7. She wants them seamless, so
+  step 7 was rewritten and the plan saved to the repo as `supabase-move-plan.md`.
+
+## Files & Artifacts
+| File | Description | Status | Path |
+|---|---|---|---|
+| supabase-move-plan.md | The full plan, with the new step 7 | Created | root |
+| sort_ingredients.py | Weight corrections, drained tins, portions | Modified | scripts/ |
+| check_sorted_ingredients.py | Rebuilt checks | Modified | scripts/ |
+| plant_mistakes.py | Measures what the checks catch | Created | scripts/ |
+| ingredient_meanings.json | Words that justify each ingredient, and reviewed exceptions | Created | scripts/ |
+| weight_reference.csv | USDA household weights | Created | scripts/ |
+| ingredient_cases.json, ingredient_weight_cases.json | 65 examples, 15 weights | Modified / Created | scripts/ |
+| ingredient-line-decisions.json | Lines found to be wrong, re-settled | Modified | root |
+| ingredient-profile.md, CLAUDE.md, scripts/README.md | Updated to match | Modified | root, scripts/ |
+
+## Decisions & Reasoning
+- **The checker's two files are never filled in from the sorter's output.** Otherwise it agrees with
+  itself, which was the original fault.
+- **New uploads must be seamless** (Saffron). Saving never stops to ask a question: the AI settles
+  new wording and weights, labelled as its own, and doubtful lines go to an optional "To check" list.
+  This replaces the earlier idea of asking "Not seen before: gochugaru. Add it?".
+- **Weights and units become tables too, not just names** (Saffron spotted this). They sit in Python
+  dictionaries today, which the plan had missed. Step 6 now adds `ingredient_weights` and `measures`.
+- **30% tolerance against USDA.** Household measures vary by about that much between sources.
+- **`quantity-normalisation-plan.md` rules were kept.** The 5 g garnish default now applies only to
+  garnishes, which is how the plan words it.
+
+## Current State (end of session)
+All checks pass. 4,327 lines, 4,405 rows, 594 ingredients, all settled. No database writes, and no
+change to `index.html` or `sw.js`.
+
+## Next Steps
+1. Saffron is starting Part B, step 5, in a new session. Ship it in two parts: the backup button
+   first; the cloud copy wins only after she confirms a backup from every device.
+2. Before step 6, take a fresh dump and rerun the sorter, the checks and `plant_mistakes.py`.
+
+## Open Questions / Blockers
+PR #90 should be merged first, so the new session starts with the plan and the sorted names.
+
+## Environment & Config Notes
+Branch `claude/happy-franklin-n0hp8f`, PR #90. No cache bump.
+
+## Notes & Gotchas
+- 960 weights are only checked against matching rows and 420 against nothing (read by eye). List the
+  latter with `SHOW_UNCOMPARED=1`.
+- If a check objects, read the line before adding an exception. Exceptions are where checks go blind.
+- Use a new `--seed` after changing a check.
+
+---
+
+# Part A questions answered; gaps found in the Part A checks
+**Date:** 2027-01-01
+**Project:** Daily Shuffle — data model / Supabase move
+**Mode:** Rolling Log + GitHub Push
+**Status:** In Progress. Part B not started.
+
+---
+
+## Project Context
+Continues the 2026-12-31 entry (Part A, PR #90). Same session.
+
+## Session Goal
+Apply Saffron's three answers, and answer her question: what could be wrong with the Part A
+validation itself?
+
+## State Before This Session
+Part A reported every check passing, with 24 rows waiting on her.
+
+## What Was Done
+- Applied her answers. All 4,405 ingredient rows are now settled.
+- Deleted two empty recipes from Supabase at her request: `7007658f-59d5-42cf-b7f8-5a210521242f`
+  (Apple & Cinnamon Protein Porridge) and `4e81af09-6196-4573-937a-2434f22701c5` (Whole Roast
+  Chicken). Both had no ingredients, method or macros, and no food log or saved meal used them.
+  The table went from 347 rows to 345.
+- Tested the checks by planting 12 kinds of mistake, 20 times each. Amount errors are caught;
+  wrong ingredients, tsp/tbsp swaps and wrong weights are not. Table in `ingredient-profile.md`.
+- Read 110 random lines from the 550 difficult ones. One misread (coriander "plus extra for
+  garnish") and one debatable ("chilli powder (gochugaru or similar)").
+
+## Files & Artifacts
+| File | Description | Status | Path |
+|---|---|---|---|
+| ingredient-line-decisions.json | 7 shared-amount lines and 10 stray "g" lines settled | Modified | root |
+| ingredient_cases.json | Two examples changed to match | Modified | scripts/ |
+| ingredient-profile.md, CLAUDE.md | Answers and known gaps recorded | Modified | root |
+
+## Decisions & Reasoning
+- **Shared amounts are judged in context, not sent to her** (Saffron). All seven were read as the
+  full amount of each.
+- **Stray "g" lines stay blank** (Saffron). New ones still become a question.
+- **The gaps were recorded, not fixed.** She asked what they were; fixing them is the proposal.
+
+## Current State (end of session)
+All scripted checks pass, but passing proves less than the 2026-12-31 entry implied.
+
+## Next Steps
+1. With her OK, close the gaps: re-read units and ingredient names independently, check background
+   weights, and fix the faults listed in `ingredient-profile.md`. Re-run the planted mistakes.
+2. Then step 5 (backup button, cloud copy wins), if she approves Part B.
+
+## Open Questions / Blockers
+Whether to close the gaps first (recommended) or start step 5 alongside.
+
+## Environment & Config Notes
+Branch `claude/happy-franklin-n0hp8f`, PR #90. No app code changed, no cache bump.
+
+## Notes & Gotchas
+- The deleted recipes may still show on her devices: the app keeps its own copy in
+  `ds_custom_recipes`. Deleting them in the app clears that copy.
+- The planted-mistake script was a throwaway. It belongs in `scripts/` if step 1 goes ahead.
+
+---
+
+# Supabase move planned; Part A (sorting every ingredient line) done
+**Date:** 2026-12-31
+**Project:** Daily Shuffle — data model / Supabase move
+**Mode:** Rolling Log + GitHub Push
+**Status:** Part A complete on a draft PR. Part B not started: it needs Saffron's go-ahead.
+
+---
+
+## Project Context
+Follows the Sonnet switch (previous entry, merged as #89). Builds on the ingredient-normalisation
+CSVs and `quantity-normalisation-plan.md`, whose results were never put into the recipes.
+
+## Session Goal
+Saffron suspected the way recipes are stored causes most of the problems with names, amounts and
+measurements. The goal became: move all data into Supabase so nothing is hard-coded or
+device-only, starting by sorting every ingredient sentence into proper fields.
+
+## State Before This Session
+3,970 of 4,327 ingredient lines were plain sentences the app re-guesses each time. Data sat in
+three places: Supabase, the device, and constants in `index.html`.
+
+## What Was Done
+- Agreed an eight-step plan, revised many times at her request. Steps 1-4 are Part A.
+- Took a read-only copy of the live lines and confirmed it matches (4,327 lines, same hash, checked
+  again at the end).
+- Wrote the rules engine, the names and wording tables, and 275 whole-line readings for lines
+  that need judgement.
+- Read every line whose result differed from the original (about 1,600). That found about 40
+  faults, all fixed, including "1 tsp each tamarind paste, honey, fish sauce, sriracha" read as
+  one ingredient, and "Diced tomato, onion, and pickles" hiding two in a note.
+- Result: 4,405 rows, 594 ingredients, 4,381 settled, 24 rows with a question.
+- All scripted checks pass. By eye: two random samples of 100 lines had no wrong readings (one
+  background weight was off, fixed); 50 "plain" lines had one miss ("optional... but highly
+  recommended"), fixed and now covered by its own check.
+
+## Files & Artifacts
+| File | Description | Status | Path |
+|---|---|---|---|
+| sort_ingredients.py | Rules engine | Created | scripts/ |
+| check_sorted_ingredients.py | All checks; exits non-zero on failure | Created | scripts/ |
+| ingredient_cases.json | 59 worked examples | Created | scripts/ |
+| ingredient-names.csv | Singular, plural, measured form, family | Created | root |
+| ingredient-mapping.csv | 1,297 wordings, each to one ingredient | Created | root |
+| ingredient-line-decisions.json | Lines settled by reading | Created | root |
+| ingredient-profile.md | Every oddity and its treatment | Created | root |
+| CLAUDE.md, README.md, scripts/README.md, quantity-normalisation-plan.md, recipe-db skill, .gitignore | Updated to match | Modified | - |
+
+`index.html`, `sw.js` and the database are unchanged.
+
+## Decisions & Reasoning
+- **Plain-English plan, no CSV to review** (Saffron). She gets results and the few open questions.
+- **Earlier hand-made answers are clues, not truth** (Saffron). Each was rechecked; 153 wordings
+  now differ, with the earlier answer recorded in the mapping's `note`.
+- **Lower-case names, plural by amount, small fractions, both measurements kept** (Saffron).
+- **Rows in new tables instead of an `ingredient_grams` column.** A row can hold everything about
+  a line and be queried; the column could only hold weights.
+- **Sorting will run in the app, not the database.** The database would need a server-side key and
+  could not show her the result first.
+- **Unknown wording becomes a question.** Guessing is what caused the earlier damage.
+- UK names used even where `staple_products` differs. Bok choy kept, per her earlier choice.
+
+## Current State (end of session)
+Part A is finished and re-runnable. The sorted output itself is not committed: it is rebuilt from
+a fresh dump (see `scripts/README.md`), which step 6 needs anyway in case recipes changed.
+
+## Next Steps
+1. Get Saffron's go-ahead for Part B, and her answers to the questions below.
+2. Step 5: full backup button, then make the cloud copy win. `saveOverrides()` stores every recipe
+   on the device and `applyOverrides()` always prefers it. Until that is fixed, corrections made
+   in Supabase are invisible in the app.
+3. Step 6: ask for network permission to reach Supabase directly, dump again, sort, check, load.
+
+## Open Questions / Blockers
+- Seven lines share one amount between two ingredients. Does each get the full amount, or half?
+- Ten lines have a stray "g" and no number (Basic Oat Flour Pancakes, BBQ Chicken Stuffed Sweet
+  Potatoes, 4 Ingredient Date Balls). Leave blank, or does she know the amounts?
+- Two recipes have no ingredients: Apple & Cinnamon Protein Porridge, Whole Roast Chicken.
+- Whether to add a login before receipts move online.
+
+## Environment & Config Notes
+Branch `claude/happy-franklin-n0hp8f`. Supabase was reached read-only through the connector. No
+cache bump: no app code changed. No Claude GitHub App is connected, so memory holds only her
+general notes; repo facts belong in CLAUDE.md and this log.
+
+## Notes & Gotchas
+- The app reads "2 avocados" as 2 g on the grocery list (`_groceryAggregate()`); fixed in step 5.
+- `prefillForm()` flattens the AI's tidy split back into text, and `addRecipe()` re-guesses it.
+- `sort_ingredients.py` imports the density tables from `normalise_quantities.py`.
+- The two scripts read differently shaped files, both called `recipes_dump.json`.
+- The same reader wrote the rules and read the samples. The scripted checks are the independent part.
+- The worked examples were written after the first draft of the rules, not before as planned.
+
+---
+
 # AI features moved from Haiku 4.5 to Sonnet 5.6
 **Date:** 2026-12-31
 **Project:** Daily Shuffle — AI features

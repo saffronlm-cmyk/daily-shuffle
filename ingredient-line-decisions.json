@@ -1,0 +1,1838 @@
+{
+ "0.33 cup plain or Greek yogurt": {
+  "read_as": [
+   "0.33 cup plain yogurt (or Greek yogurt)"
+  ],
+  "why": "shared word"
+ },
+ "2 tbsp plain or Greek yoghurt": {
+  "read_as": [
+   "2 tbsp plain yoghurt (or Greek yoghurt)"
+  ],
+  "why": "shared word"
+ },
+ "0.5 tsp stevia/monk fruit": {
+  "read_as": [
+   "0.5 tsp stevia (or monk fruit)"
+  ],
+  "why": "alternative"
+ },
+ "1 1/2 tsp cooking/kosher salt": {
+  "read_as": [
+   "1 1/2 tsp kosher salt (cooking)"
+  ],
+  "why": "cooking salt and kosher salt are the same grade"
+ },
+ "1½ tsp cooking/kosher salt": {
+  "read_as": [
+   "1½ tsp kosher salt (cooking)"
+  ],
+  "why": "same grade"
+ },
+ "1 tsp cooking/kosher salt": {
+  "read_as": [
+   "1 tsp kosher salt (cooking)"
+  ],
+  "why": "same grade"
+ },
+ "¼ tsp cooking/kosher salt": {
+  "read_as": [
+   "¼ tsp kosher salt (cooking)"
+  ],
+  "why": "same grade"
+ },
+ "1/8 tsp+ cooking/kosher salt": {
+  "read_as": [
+   "1/8 tsp kosher salt (cooking, or a little more)"
+  ],
+  "why": "same grade"
+ },
+ "1/2 tsp cooking salt / kosher salt": {
+  "read_as": [
+   "1/2 tsp kosher salt (cooking)"
+  ],
+  "why": "same grade"
+ },
+ "¾ tsp cooking salt (or ½ tsp fine salt), added at end": {
+  "read_as": [
+   "¾ tsp kosher salt (cooking, or ½ tsp fine salt), added at end"
+  ],
+  "why": "same grade"
+ },
+ "1 tsp+ sambal oelak (or other chilli sauce)": {
+  "read_as": [
+   "1 tsp sambal oelak (or more), or other chilli sauce"
+  ],
+  "why": "plus sign"
+ },
+ "15+ Thai basil leaves (sub Italian basil)": {
+  "read_as": [
+   "15 Thai basil leaves (or more), or Italian basil"
+  ],
+  "why": "plus sign"
+ },
+ "1 and ¼ cups flour (or GF flour)": {
+  "read_as": [
+   "1¼ cups flour (or GF flour)"
+  ],
+  "why": "number written in words"
+ },
+ "1 cup cooked and blended sweet potato from 1 large or 2 medium potatoes": {
+  "read_as": [
+   "1 cup cooked sweet potato, blended, from 1 large or 2 medium potatoes"
+  ],
+  "why": "note, not an alternative"
+ },
+ "1 cup coriander/cilantro leaves, lightly packed, plus extra for garnish": {
+  "read_as": [
+   "1 cup coriander leaves, lightly packed, plus extra for garnish"
+  ],
+  "why": "same herb"
+ },
+ "1/2 cup coriander/cilantro sprigs": {
+  "read_as": [
+   "1/2 cup coriander sprigs"
+  ],
+  "why": "same herb"
+ },
+ "1/3 cup coriander/cilantro, roughly chopped (optional)": {
+  "read_as": [
+   "1/3 cup coriander, roughly chopped (optional)"
+  ],
+  "why": "same herb"
+ },
+ "2 cups coriander/cilantro sprigs (sub chives + extra mint)": {
+  "read_as": [
+   "2 cups coriander sprigs (or chives and extra mint)"
+  ],
+  "why": "same herb"
+ },
+ "¼ cup cilantro/coriander, finely chopped": {
+  "read_as": [
+   "¼ cup coriander, finely chopped"
+  ],
+  "why": "same herb"
+ },
+ "1 cup dark chocolate chips or chunks": {
+  "read_as": [
+   "1 cup dark chocolate chips (or dark chocolate chunks)"
+  ],
+  "why": "shared word"
+ },
+ "Chocolate chips or chunks": {
+  "read_as": [
+   "Chocolate chips (or chocolate chunks)"
+  ],
+  "why": "shared word"
+ },
+ "1 cup self rising flour (sub AP flour with 1 tsp baking powder)": {
+  "read_as": [
+   "1 cup self rising flour (or AP flour with 1 tsp baking powder)"
+  ],
+  "why": "alternative"
+ },
+ "1 cup Thai basil leaves (sub regular basil)": {
+  "read_as": [
+   "1 cup Thai basil leaves (or regular basil)"
+  ],
+  "why": "alternative"
+ },
+ "1 egg (or ½ flax egg to make vegan)": {
+  "read_as": [
+   "1 egg (or ½ flax egg, to make vegan)"
+  ],
+  "why": "alternative"
+ },
+ "1 large banana or 1½ small (sub 100g unsweetened applesauce to keep banana-free)": {
+  "read_as": [
+   "1 large banana (1½ if small), or 100g unsweetened applesauce to keep banana-free"
+  ],
+  "why": "size equivalent"
+ },
+ "1 large courgette (or 2 small), peeled into ribbons or julienned": {
+  "read_as": [
+   "1 large courgette, peeled into ribbons or julienned (2 if small)"
+  ],
+  "why": "size equivalent"
+ },
+ "1 large red pepper or 2 small": {
+  "read_as": [
+   "1 large red pepper (2 if small)"
+  ],
+  "why": "size equivalent"
+ },
+ "1 large head broccoli, florets cut small (can use stem too - peel & dice), or other veg (4 heaped cups)": {
+  "read_as": [
+   "1 large head broccoli (4 heaped cups), florets cut small, stem is good too: peel & dice, or other veg"
+  ],
+  "why": "notes separated"
+ },
+ "1 litre / 4 cups low sodium chicken stock/broth": {
+  "read_as": [
+   "1 litre (4 cups) low sodium chicken stock"
+  ],
+  "why": "stock and broth are the same"
+ },
+ "2 cups chicken stock/broth, low sodium": {
+  "read_as": [
+   "2 cups low sodium chicken stock"
+  ],
+  "why": "stock and broth are the same"
+ },
+ "1 medium red capsicum/bell pepper, roughly cut": {
+  "read_as": [
+   "1 medium red capsicum, roughly cut"
+  ],
+  "why": "same vegetable"
+ },
+ "1 milky bar (or any white chocolate melted)(25g)": {
+  "read_as": [
+   "1 milky bar (25g), melted, or any white chocolate"
+  ],
+  "why": "alternative"
+ },
+ "1 onion (or 2 shallots)": {
+  "read_as": [
+   "1 onion (or 2 shallots)"
+  ],
+  "why": "alternative"
+ },
+ "1 pack soft tofu/silken tofu (13.5oz)": {
+  "read_as": [
+   "1 pack silken tofu (13.5oz, soft)"
+  ],
+  "why": "same product"
+ },
+ "1 tablespoon olive or avocado oil": {
+  "read_as": [
+   "1 tablespoon olive oil (or avocado oil)"
+  ],
+  "why": "shared word"
+ },
+ "1 tbsp avocado or olive oil": {
+  "read_as": [
+   "1 tbsp avocado oil (or olive oil)"
+  ],
+  "why": "shared word"
+ },
+ "1 tbsp Aleppo pepper or chili flakes of choice": {
+  "read_as": [
+   "1 tbsp Aleppo pepper (or chili flakes of choice)"
+  ],
+  "why": "alternative"
+ },
+ "1 tbsp brown sugar or equivalent sweetener (e.g. erythritol)": {
+  "read_as": [
+   "1 tbsp brown sugar (or equivalent sweetener, e.g. erythritol)"
+  ],
+  "why": "alternative"
+ },
+ "1 tbsp maple or agave syrup": {
+  "read_as": [
+   "1 tbsp maple syrup (or agave syrup)"
+  ],
+  "why": "shared word"
+ },
+ "1/3 cup maple/agave syrup": {
+  "read_as": [
+   "1/3 cup maple syrup (or agave syrup)"
+  ],
+  "why": "shared word"
+ },
+ "2 tbsp maple/coconut syrup": {
+  "read_as": [
+   "2 tbsp maple syrup (or coconut syrup)"
+  ],
+  "why": "shared word"
+ },
+ "1 tbsp urfa pepper (or Aleppo pepper / chilli flakes)": {
+  "read_as": [
+   "1 tbsp urfa pepper (or Aleppo pepper or chilli flakes)"
+  ],
+  "why": "alternative"
+ },
+ "1 tbsp vegetable or neutral oil": {
+  "read_as": [
+   "1 tbsp vegetable oil (or neutral oil)"
+  ],
+  "why": "shared word"
+ },
+ "3 tbsp vegetable or canola oil": {
+  "read_as": [
+   "3 tbsp vegetable oil (or canola oil)"
+  ],
+  "why": "shared word"
+ },
+ "1 tbsp white wine or apple cider vinegar": {
+  "read_as": [
+   "1 tbsp white wine vinegar (or apple cider vinegar)"
+  ],
+  "why": "shared word"
+ },
+ "2 tbsp red or white wine vinegar": {
+  "read_as": [
+   "2 tbsp red wine vinegar (or white wine vinegar)"
+  ],
+  "why": "shared word"
+ },
+ "1 tsp brown/coconut sugar": {
+  "read_as": [
+   "1 tsp brown sugar (or coconut sugar)"
+  ],
+  "why": "shared word"
+ },
+ "3/4 cup coconut or cane sugar": {
+  "read_as": [
+   "3/4 cup coconut sugar (or cane sugar)"
+  ],
+  "why": "shared word"
+ },
+ "1 tsp chilli flakes/red pepper flakes": {
+  "read_as": [
+   "1 tsp chilli flakes (red pepper flakes)"
+  ],
+  "why": "same product"
+ },
+ "1 tsp Dijon mustard (or wholegrain if you dont like it strong)": {
+  "read_as": [
+   "1 tsp Dijon mustard (or wholegrain mustard, if you dont like it strong)"
+  ],
+  "why": "shared word"
+ },
+ "1-2 tbsp honey/maple/alt": {
+  "read_as": [
+   "1-2 tbsp honey (or maple syrup or alternative sweetener)"
+  ],
+  "why": "alternative"
+ },
+ "1-2 tbsp honey or hot honey or Nando's Perinaise": {
+  "read_as": [
+   "1-2 tbsp honey (or hot honey or Nando's Perinaise)"
+  ],
+  "why": "alternative"
+ },
+ "1.5 tbsp lime or lemon juice, freshly squeezed": {
+  "read_as": [
+   "1.5 tbsp lime juice, freshly squeezed (or lemon juice)"
+  ],
+  "why": "shared word"
+ },
+ "1.5 tbsp oil (veg, canola, or peanut)": {
+  "read_as": [
+   "1.5 tbsp neutral oil (veg / canola / peanut)"
+  ],
+  "why": "examples, not alternatives"
+ },
+ "2 tbsp plain oil (canola, veg, or peanut)": {
+  "read_as": [
+   "2 tbsp neutral oil (canola / veg / peanut)"
+  ],
+  "why": "examples"
+ },
+ "1/2 birds eye or Thai chile, minced": {
+  "read_as": [
+   "1/2 birds eye chilli, minced (or Thai chile)"
+  ],
+  "why": "shared word"
+ },
+ "1/4 tsp lemon or almond extract": {
+  "read_as": [
+   "1/4 tsp lemon extract (or almond extract)"
+  ],
+  "why": "shared word"
+ },
+ "1/4 tsp white or black pepper": {
+  "read_as": [
+   "1/4 tsp white pepper (or black pepper)"
+  ],
+  "why": "shared word"
+ },
+ "1/2 large white radish (daikon), peeled cut into thin batons, submerge in liquid for 2 hours, then drain (or fridge for weeks in the liquid)": {
+  "read_as": [
+   "1/2 large white radish (daikon), peeled cut into thin batons, submerge in liquid for 2 hours, then drain, can fridge for weeks in the liquid"
+  ],
+  "why": "instruction, not an alternative"
+ },
+ "1/3 cup LOW FAT coconut milk (or 1/4 cup full fat topped up with water)": {
+  "read_as": [
+   "1/3 cup low fat coconut milk (or 1/4 cup full fat coconut milk, topped up with water)"
+  ],
+  "why": "alternative"
+ },
+ "1/4 cup maple syrup (or omit for less sweetness especially if you are adding ice cream!)": {
+  "read_as": [
+   "1/4 cup maple syrup (optional), omit for less sweetness especially if you are adding ice cream!"
+  ],
+  "why": "optional, not an alternative"
+ },
+ "1/4 cup coconut sugar or white sugar": {
+  "read_as": [
+   "1/4 cup coconut sugar (or white sugar)"
+  ],
+  "why": "alternative"
+ },
+ "1/4-1/3 cup finely sliced scallions/spring onions": {
+  "read_as": [
+   "1/4-1/3 cup finely sliced spring onions"
+  ],
+  "why": "same vegetable"
+ },
+ "2 scallions or green onions": {
+  "read_as": [
+   "2 spring onions"
+  ],
+  "why": "same vegetable"
+ },
+ "100g flour (sub GF plain flour or oat flour to keep GF — 0.8 cups)": {
+  "read_as": [
+   "100g flour (0.8 cups), or GF plain flour or oat flour to keep GF"
+  ],
+  "why": "alternative"
+ },
+ "100ml almond or milk of choice": {
+  "read_as": [
+   "100ml almond milk (or milk of choice)"
+  ],
+  "why": "shared word"
+ },
+ "1361 g bone-in skin-on chicken thighs and/or drumsticks": {
+  "read_as": [
+   "1361 g bone-in skin-on chicken thighs (or drumsticks)"
+  ],
+  "why": "alternative"
+ },
+ "140g / 5oz instant noodles, ramen, knife-cut or Taiwanese wide flat noodle (or 250g / 8oz fresh noodles like hokkien or lo mein)": {
+  "read_as": [
+   "140g (5oz) instant noodles, e.g. ramen, knife-cut or Taiwanese wide flat noodle, 250g / 8oz if fresh noodles like hokkien or lo mein"
+  ],
+  "why": "notes"
+ },
+ "150g (⅔ cup) 0% fat Greek yoghurt or protein yoghurt (sub soya or coconut yoghurt to keep DF)": {
+  "read_as": [
+   "150g (⅔ cup) 0% fat Greek yoghurt (or protein yoghurt), or soya yoghurt or coconut yoghurt to keep DF"
+  ],
+  "why": "shared word"
+ },
+ "Greek yoghurt (sub coconut or soya yoghurt to keep DF)": {
+  "read_as": [
+   "Greek yoghurt (or coconut yoghurt or soya yoghurt to keep DF)"
+  ],
+  "why": "shared word"
+ },
+ "150g cooked grilled or rotisserie chicken, chopped": {
+  "read_as": [
+   "150g cooked grilled chicken, chopped (or rotisserie chicken)"
+  ],
+  "why": "shared word"
+ },
+ "150g thinly sliced chicken thighs (boneless, skinless, sub breast)": {
+  "read_as": [
+   "150g thinly sliced boneless skinless chicken thighs (or chicken breast)"
+  ],
+  "why": "shared word"
+ },
+ "160g shredded roast chicken breast (or thigh)": {
+  "read_as": [
+   "160g shredded roast chicken breast (or chicken thigh)"
+  ],
+  "why": "shared word"
+ },
+ "500g chicken thigh fillets, cut into small 1cm / 1/3\" slices (sub breast)": {
+  "read_as": [
+   "500g chicken thigh fillets, cut into small 1cm / 1/3\" slices (or chicken breast)"
+  ],
+  "why": "shared word"
+ },
+ "Chicken breast or thighs, cooked": {
+  "read_as": [
+   "cooked chicken breast (or chicken thighs)"
+  ],
+  "why": "shared word"
+ },
+ "4 chicken breasts or thigh fillets, boneless skinless": {
+  "read_as": [
+   "4 boneless chicken breasts, skinless (or thigh fillets)"
+  ],
+  "why": "shared word"
+ },
+ "1–2 tsp ground cinnamon and/or pumpkin spice": {
+  "read_as": [
+   "1–2 tsp ground cinnamon (or pumpkin spice)"
+  ],
+  "why": "alternative"
+ },
+ "2 lightly salted or plain rice cakes": {
+  "read_as": [
+   "2 lightly salted rice cakes (or plain rice cakes)"
+  ],
+  "why": "shared word"
+ },
+ "2 tablespoons sesame oil, (or use olive oil)": {
+  "read_as": [
+   "2 tablespoons sesame oil (or olive oil)"
+  ],
+  "why": "alternative"
+ },
+ "2 tbsp chicken powder or bouillon": {
+  "read_as": [
+   "2 tbsp chicken powder (bouillon)"
+  ],
+  "why": "same product"
+ },
+ "2 tbsp sugar free maple syrup (or regular)": {
+  "read_as": [
+   "2 tbsp sugar free maple syrup (or maple syrup, regular)"
+  ],
+  "why": "shared word"
+ },
+ "2 tins wild red/pink salmon, drained": {
+  "read_as": [
+   "2 tins tinned salmon, wild red or pink, drained"
+  ],
+  "why": "one product, two colours"
+ },
+ "2 tsp fresh lemongrass, finely grated, white part only (sub 1 tbsp paste)": {
+  "read_as": [
+   "2 tsp fresh lemongrass, finely grated, white part only (or 1 tbsp lemongrass paste)"
+  ],
+  "why": "shared word"
+ },
+ "2 tsp ginger & garlic paste (or use fresh)": {
+  "read_as": [
+   "2 tsp ginger & garlic paste, can use fresh"
+  ],
+  "why": "note"
+ },
+ "200g fresh mango (pre-blended or whole; can use frozen)": {
+  "read_as": [
+   "200g fresh mango (pre-blended or whole, can use frozen)"
+  ],
+  "why": "notes"
+ },
+ "20g gluten-free or oat flour": {
+  "read_as": [
+   "20g gf flour (or oat flour)"
+  ],
+  "why": "shared word"
+ },
+ "50g GF or oat flour": {
+  "read_as": [
+   "50g gf flour (or oat flour)"
+  ],
+  "why": "shared word"
+ },
+ "20g oat or quinoa flour": {
+  "read_as": [
+   "20g oat flour (or quinoa flour)"
+  ],
+  "why": "shared word"
+ },
+ "50g gluten-free self-raising, plain, or oat flour": {
+  "read_as": [
+   "50g gluten-free self-raising flour (or gf plain flour or oat flour)"
+  ],
+  "why": "shared word"
+ },
+ "250g precooked jasmine or sushi rice (125g per portion)": {
+  "read_as": [
+   "250g jasmine rice (precooked; in 125g portions), or sushi rice"
+  ],
+  "why": "shared word"
+ },
+ "25g self raising flour (can use GF)": {
+  "read_as": [
+   "25g self raising flour (or gluten-free self-raising flour)"
+  ],
+  "why": "shared word"
+ },
+ "3 cups cooked white rice, quinoa, or cauliflower rice": {
+  "read_as": [
+   "3 cups cooked white rice (or quinoa or cauliflower rice)"
+  ],
+  "why": "alternatives"
+ },
+ "3 heaped tbsp runny nut butter (almond, peanut, or cashew)": {
+  "read_as": [
+   "3 heaped tbsp runny nut butter, almond peanut or cashew"
+  ],
+  "why": "examples"
+ },
+ "3 heaped tbsp thick Greek yoghurt, 0% or full fat (sub soya yoghurt to keep DF)": {
+  "read_as": [
+   "3 heaped tbsp Greek yoghurt (thick, 0% / full fat), or soya yoghurt to keep DF"
+  ],
+  "why": "note"
+ },
+ "3 scallion/shallot stalks, cut on the diagonal": {
+  "read_as": [
+   "3 scallions, stalks, cut on the diagonal (or shallot stalks)"
+  ],
+  "why": "shared word"
+ },
+ "3 tbsp Chinese cooking wine (Shaoxing wine, sub low-salt chicken stock)": {
+  "read_as": [
+   "3 tbsp Chinese cooking wine (Shaoxing), or low-salt chicken stock"
+  ],
+  "why": "alternative"
+ },
+ "3 tbsp coconut oil (sub veg or canola oil)": {
+  "read_as": [
+   "3 tbsp coconut oil (or vegetable oil or canola oil)"
+  ],
+  "why": "shared word"
+ },
+ "3 tsp turmeric, finely grated (sub 1 1/2 tsp powder)": {
+  "read_as": [
+   "3 tsp turmeric root, finely grated (or 1 1/2 tsp ground turmeric)"
+  ],
+  "why": "the root, not the powder"
+ },
+ "300g linguine (or any pasta of your choice)": {
+  "read_as": [
+   "300g linguine (or any pasta)"
+  ],
+  "why": "alternative"
+ },
+ "300g peeled whole cooked prawns/shrimp, medium (600g unpeeled whole prawns), split in half horizontally, poop short removed": {
+  "read_as": [
+   "300g whole cooked prawns, peeled, medium, 600g if unpeeled whole prawns, split in half horizontally, poop short removed"
+  ],
+  "why": "same shellfish"
+ },
+ "30g vegan protein powder (or 20g for a softer loaf)": {
+  "read_as": [
+   "30g vegan protein powder, use 20g for a softer loaf"
+  ],
+  "why": "note, not an alternative"
+ },
+ "360g (13oz) dried thin flat rice noodles (or 600g fresh)": {
+  "read_as": [
+   "360g (13oz) dried thin flat rice noodles, 600g if fresh"
+  ],
+  "why": "note"
+ },
+ "200g dried rice noodles (or 400g fresh wide rice noodles)": {
+  "read_as": [
+   "200g dried rice noodles (or 400g fresh wide rice noodles)"
+  ],
+  "why": "alternative"
+ },
+ "200g dried wide rice stick noodles, or 450g tresh wide flat rice noodles (Ser Yai)": {
+  "read_as": [
+   "200g dried wide rice stick noodles (or 450g fresh wide flat rice noodles)"
+  ],
+  "why": "typo: tresh = fresh"
+ },
+ "360ml (1½ cups) water + 1½ tsp bouillon (or 360ml stock)": {
+  "read_as": [
+   "360ml (1½ cups) water (or 360ml stock)",
+   "1½ tsp bouillon"
+  ],
+  "why": "two ingredients"
+ },
+ "4 cups (80g) rocket (arugula) or greens of choice": {
+  "read_as": [
+   "4 cups (80g) rocket (or other greens, of choice)"
+  ],
+  "why": "same leaf"
+ },
+ "4-6 stems Chinese broccoli or bok choy, stems and leaves separated": {
+  "read_as": [
+   "4-6 stems Chinese broccoli, stems and leaves separated (or bok choy)"
+  ],
+  "why": "alternative"
+ },
+ "4 stems Chinese broccoli (7.5CM/3\" pieces, separate stems from leafy part, cut thick stems in half vertically < 0.8cm / 0.3\" thick)": {
+  "read_as": [
+   "4 stems Chinese broccoli, cut to 7.5CM/3\" pieces, separate stems from leafy part, cut thick stems in half vertically < 0.8cm / 0.3\" thick"
+  ],
+  "why": "instructions"
+ },
+ "40g fresh or frozen raspberries": {
+  "read_as": [
+   "40g fresh raspberries (or frozen raspberries)"
+  ],
+  "why": "shared word"
+ },
+ "75g (½ cup) fresh or frozen raspberries": {
+  "read_as": [
+   "75g (½ cup) fresh raspberries (or frozen raspberries)"
+  ],
+  "why": "shared word"
+ },
+ "50g fresh or frozen blueberries": {
+  "read_as": [
+   "50g fresh blueberries (or frozen blueberries)"
+  ],
+  "why": "shared word"
+ },
+ "Fresh or frozen berries": {
+  "read_as": [
+   "fresh berries (or frozen berries)"
+  ],
+  "why": "shared word"
+ },
+ "450g ground meat (beef, chicken, pork, or a mix)": {
+  "read_as": [
+   "450g ground meat, beef chicken pork or a mix"
+  ],
+  "why": "examples"
+ },
+ "454g ground chicken (or ground beef, turkey or pork)": {
+  "read_as": [
+   "454g ground chicken (or ground beef or ground turkey or ground pork)"
+  ],
+  "why": "shared word"
+ },
+ "50g smoked cheddar, grated (sub dairy-free cheddar e.g. Violife to keep DF)": {
+  "read_as": [
+   "50g smoked cheddar, grated (or dairy-free cheddar, e.g. Violife, to keep DF)"
+  ],
+  "why": "alternative"
+ },
+ "75g dried vermicelli noodles (or glass noodles or rice)": {
+  "read_as": [
+   "75g dried vermicelli noodles (or glass noodles or rice)"
+  ],
+  "why": "alternative"
+ },
+ "75g enoki mushrooms (faux noodles), or other mushrooms, sliced": {
+  "read_as": [
+   "75g enoki mushrooms (faux noodles), sliced (or mushrooms, other)"
+  ],
+  "why": "alternative"
+ },
+ "8 oz vegan or regular cream cheese": {
+  "read_as": [
+   "8 oz vegan cream cheese (or cream cheese, regular)"
+  ],
+  "why": "shared word"
+ },
+ "5g biscoff (melted) or almond butter for GF": {
+  "read_as": [
+   "5g biscoff, melted (or almond butter for GF)"
+  ],
+  "why": "alternative"
+ },
+ "100g sashimi-grade tuna, diced (or canned tuna, salmon, chickpeas, or tofu)": {
+  "read_as": [
+   "100g sashimi-grade tuna, diced (or canned tuna or salmon or chickpeas or tofu)"
+  ],
+  "why": "alternatives"
+ },
+ "Finely shredded parmesan or pecorino cheese": {
+  "read_as": [
+   "finely shredded parmesan (or pecorino cheese)"
+  ],
+  "why": "alternative"
+ },
+ "Fresh coriander and/or spring onion": {
+  "read_as": [
+   "fresh coriander (or spring onion)"
+  ],
+  "why": "alternative"
+ },
+ "fresh or panko breadcrumbs (approx 100g)": {
+  "read_as": [
+   "~100g fresh breadcrumbs (or panko breadcrumbs)"
+  ],
+  "why": "shared word, amount was in brackets"
+ },
+ "Handful of mint and coriander/cilantro leaves, plus lime wedges and sliced chilli": {
+  "read_as": [
+   "handful of mint leaves",
+   "handful of coriander leaves",
+   "lime wedges",
+   "chilli, sliced"
+  ],
+  "why": "read as the full amount of each, from the recipe (Saffron, 2027-01-01: judge these in context)"
+ },
+ "Juice of ½ large lime (or 1 small)": {
+  "read_as": [
+   "½ large lime, juiced (1 if small)"
+  ],
+  "why": "size equivalent"
+ },
+ "Kaizen rice (or regular rice, quinoa, or cauli rice)": {
+  "read_as": [
+   "Kaizen rice (or regular rice or quinoa or cauli rice)"
+  ],
+  "why": "alternatives"
+ },
+ "Large handful chives or 2 spring onions, finely chopped": {
+  "read_as": [
+   "large handful chives, finely chopped (or 2 spring onions)"
+  ],
+  "why": "alternative"
+ },
+ "3 big handfuls fresh spinach leaves or 150g baby spinach": {
+  "read_as": [
+   "3 big handfuls fresh spinach (or 150g baby spinach), leaves"
+  ],
+  "why": "alternative"
+ },
+ "Mayo and/or Greek yogurt": {
+  "read_as": [
+   "mayo (or Greek yogurt)"
+  ],
+  "why": "alternative"
+ },
+ "Miso soup or broth of choice": {
+  "read_as": [
+   "miso soup (or broth of choice)"
+  ],
+  "why": "alternative"
+ },
+ "Optional: 120g cooked chicken breast / prawns / flaked hot smoked salmon": {
+  "read_as": [
+   "120g cooked chicken breast (optional, or prawns or flaked hot smoked salmon)"
+  ],
+  "why": "alternatives"
+ },
+ "Optional: a little sugar or honey": {
+  "read_as": [
+   "sugar (a little, optional, or honey)"
+  ],
+  "why": "alternative"
+ },
+ "Peach or nectarine slices": {
+  "read_as": [
+   "peach slices (or nectarine slices)"
+  ],
+  "why": "shared word"
+ },
+ "Raisins or dates": {
+  "read_as": [
+   "raisins (or dates)"
+  ],
+  "why": "alternative"
+ },
+ "rice or pita to serve": {
+  "read_as": [
+   "rice, to serve (or pita)"
+  ],
+  "why": "alternative"
+ },
+ "Corn chips or bread rolls, to serve": {
+  "read_as": [
+   "corn chips, to serve (or bread rolls)"
+  ],
+  "why": "alternative"
+ },
+ "Sliced banana (sub sliced strawberries or mango to keep banana-free)": {
+  "read_as": [
+   "banana, sliced (or strawberries or mango to keep banana-free)"
+  ],
+  "why": "alternative"
+ },
+ "Sliced bananas or blueberries for filling": {
+  "read_as": [
+   "bananas, sliced, for filling (or blueberries)"
+  ],
+  "why": "alternative"
+ },
+ "somen noodles (or thin wheat noodles)": {
+  "read_as": [
+   "somen noodles (or thin wheat noodles)"
+  ],
+  "why": "alternative"
+ },
+ "tat soi (or other greens), to taste, ~100g": {
+  "read_as": [
+   "~100g tat soi (or other greens), to taste"
+  ],
+  "why": "amount was at the end"
+ },
+ "Thumb size knob of ginger or 1 tsp galangal": {
+  "read_as": [
+   "1 knob ginger (thumb size), or 1 tsp galangal"
+  ],
+  "why": "alternative"
+ },
+ "tofu (or sub with chicken)": {
+  "read_as": [
+   "tofu (or chicken)"
+  ],
+  "why": "alternative"
+ },
+ "Yoghurt / sour cream": {
+  "read_as": [
+   "yoghurt (or sour cream)"
+  ],
+  "why": "alternative"
+ },
+ "~30g vanilla plant protein powder OR 1/4 cup wholemeal plain flour": {
+  "read_as": [
+   "~30g vanilla plant protein powder (or 1/4 cup wholemeal plain flour)"
+  ],
+  "why": "alternative"
+ },
+ "½ a peach or nectarine": {
+  "read_as": [
+   "½ peach (or nectarine)"
+  ],
+  "why": "alternative"
+ },
+ "½ cup flour (sub GF plain flour or oat flour to keep GF)": {
+  "read_as": [
+   "½ cup flour (or GF plain flour or oat flour to keep GF)"
+  ],
+  "why": "alternative"
+ },
+ "1 cup protein almond milk or Fairlife milk": {
+  "read_as": [
+   "1 cup protein almond milk (or Fairlife milk)"
+  ],
+  "why": "alternative"
+ },
+ "1 lime + zest of the lime": {
+  "read_as": [
+   "1 lime, zested and juiced"
+  ],
+  "why": "one lime, both used"
+ },
+ "juice of 1 large orange and 1 tsp zest": {
+  "read_as": [
+   "1 large orange, juiced",
+   "1 tsp orange zest"
+  ],
+  "why": "two amounts"
+ },
+ "1 lime and roasted peanuts to serve": {
+  "read_as": [
+   "1 lime, to serve",
+   "roasted peanuts, to serve"
+  ],
+  "why": "two ingredients"
+ },
+ "1 batch quick pickled carrots and daikon, below": {
+  "read_as": [
+   "1 batch quick pickled carrots (homemade, below)",
+   "1 batch quick pickled daikon (homemade, below)"
+  ],
+  "why": "homemade; earlier decision was to split"
+ },
+ "quick pickled ribbons of cucumber and carrot (rice vinegar, maple syrup, salt)": {
+  "read_as": [
+   "cucumber, quick pickled ribbons, homemade with rice vinegar / maple syrup / salt",
+   "carrot, quick pickled ribbons, homemade with rice vinegar / maple syrup / salt"
+  ],
+  "why": "homemade pickle"
+ },
+ "1 cup ground sunflower and sesame seed blend (radiant blend)": {
+  "read_as": [
+   "1 cup ground sunflower and sesame seed blend (radiant blend)"
+  ],
+  "why": "one product"
+ },
+ "1 large egg + 1 egg yolk": {
+  "read_as": [
+   "1 large egg",
+   "1 egg yolk"
+  ],
+  "why": "two ingredients"
+ },
+ "1 tbsp each garlic and ginger, finely minced": {
+  "read_as": [
+   "1 tbsp garlic, finely minced",
+   "1 tbsp ginger, finely minced"
+  ],
+  "why": "\"each\""
+ },
+ "1 tsp cornflour + 2 tsp water (slurry)": {
+  "read_as": [
+   "1 tsp cornflour (slurry)",
+   "2 tsp water (slurry)"
+  ],
+  "why": "two ingredients"
+ },
+ "1 tsp cornflour mixed with 50ml water": {
+  "read_as": [
+   "1 tsp cornflour, mixed with water",
+   "50ml water"
+  ],
+  "why": "two ingredients"
+ },
+ "1 very heaped cup each bean sprouts & baby spinach": {
+  "read_as": [
+   "1 very heaped cup bean sprouts",
+   "1 very heaped cup baby spinach"
+  ],
+  "why": "\"each\""
+ },
+ "3 tablespoons water + 1 teaspoon arrowroot starch": {
+  "read_as": [
+   "3 tablespoons water",
+   "1 teaspoon arrowroot starch"
+  ],
+  "why": "two ingredients"
+ },
+ "45g rolled oats + 45g quinoa flakes": {
+  "read_as": [
+   "45g rolled oats",
+   "45g quinoa flakes"
+  ],
+  "why": "two ingredients"
+ },
+ "black and white sesame seeds for coating": {
+  "read_as": [
+   "black sesame seeds, for coating",
+   "white sesame seeds, for coating"
+  ],
+  "why": "two ingredients"
+ },
+ "Carrots and potatoes, tossed in olive oil, salt, and pepper — roast at 425°F for 45 mins": {
+  "read_as": [
+   "carrots, tossed in the oil and seasoning; roast at 425°F for 45 mins",
+   "potatoes, tossed in the oil and seasoning; roast at 425°F for 45 mins",
+   "olive oil",
+   "salt",
+   "pepper"
+  ],
+  "why": "five ingredients in one line"
+ },
+ "chipotle taco seasoning & tomato sauce": {
+  "read_as": [
+   "chipotle taco seasoning",
+   "tomato sauce"
+  ],
+  "why": "two ingredients"
+ },
+ "cucumber and carrot, peeled into ribbons": {
+  "read_as": [
+   "cucumber, peeled into ribbons",
+   "carrot, peeled into ribbons"
+  ],
+  "why": "two ingredients"
+ },
+ "Dash cinnamon and ginger": {
+  "read_as": [
+   "dash cinnamon",
+   "dash ground ginger"
+  ],
+  "why": "read as the full amount of each, from the recipe (Saffron, 2027-01-01: judge these in context)"
+ },
+ "dash salt & cinnamon": {
+  "read_as": [
+   "dash salt",
+   "dash cinnamon"
+  ],
+  "why": "read as the full amount of each, from the recipe (Saffron, 2027-01-01: judge these in context)"
+ },
+ "Handful of mint & coriander": {
+  "read_as": [
+   "handful of mint",
+   "handful of coriander"
+  ],
+  "why": "read as the full amount of each, from the recipe (Saffron, 2027-01-01: judge these in context)"
+ },
+ "large handful fresh basil and parsley": {
+  "read_as": [
+   "large handful fresh basil",
+   "large handful fresh parsley"
+  ],
+  "why": "read as the full amount of each, from the recipe (Saffron, 2027-01-01: judge these in context)"
+ },
+ "2 tbsp chopped pecans and pumpkin seeds": {
+  "read_as": [
+   "2 tbsp pecans, chopped",
+   "2 tbsp pumpkin seeds"
+  ],
+  "why": "read as the full amount of each, from the recipe (Saffron, 2027-01-01: judge these in context)"
+ },
+ "1 tsp garlic paste and ginger paste": {
+  "read_as": [
+   "1 tsp garlic paste",
+   "1 tsp ginger paste"
+  ],
+  "why": "read as the full amount of each, from the recipe (Saffron, 2027-01-01: judge these in context)"
+ },
+ "Mix of chia seeds and pumpkin seeds": {
+  "read_as": [
+   "chia seeds, mixed",
+   "pumpkin seeds, mixed"
+  ],
+  "why": "two ingredients"
+ },
+ "Optional toppings - banana, Biscoff, berries, mint": {
+  "read_as": [
+   "banana, to top (optional)",
+   "Biscoff, to top (optional)",
+   "berries, to top (optional)",
+   "mint, to top (optional)"
+  ],
+  "why": "list"
+ },
+ "optional toppings: avocado, cilantro, green onion, jalapeño": {
+  "read_as": [
+   "avocado, to top (optional)",
+   "cilantro, to top (optional)",
+   "green onion, to top (optional)",
+   "jalapeño, to top (optional)"
+  ],
+  "why": "list"
+ },
+ "Optional: chilli flakes and crispy chilli oil": {
+  "read_as": [
+   "chilli flakes (optional)",
+   "crispy chilli oil (optional)"
+  ],
+  "why": "two ingredients"
+ },
+ "Raspberries and blueberries": {
+  "read_as": [
+   "raspberries",
+   "blueberries"
+  ],
+  "why": "two ingredients"
+ },
+ "Salt and sriracha": {
+  "read_as": [
+   "salt",
+   "sriracha"
+  ],
+  "why": "two ingredients"
+ },
+ "Soy sauce & fish sauce": {
+  "read_as": [
+   "soy sauce",
+   "fish sauce"
+  ],
+  "why": "two ingredients"
+ },
+ "soy sauce + rice vinegar to season": {
+  "read_as": [
+   "soy sauce, to season",
+   "rice vinegar, to season"
+  ],
+  "why": "two ingredients"
+ },
+ "spring onion & sesame seeds for garnish": {
+  "read_as": [
+   "spring onion, for garnish",
+   "sesame seeds, for garnish"
+  ],
+  "why": "two ingredients"
+ },
+ "Sriracha + kewpie mayo (for sauce)": {
+  "read_as": [
+   "sriracha (for sauce)",
+   "kewpie mayo (for sauce)"
+  ],
+  "why": "two ingredients"
+ },
+ "Yoghurt mixed with protein powder": {
+  "read_as": [
+   "yoghurt, mixed with protein powder",
+   "protein powder, mixed with yoghurt"
+  ],
+  "why": "two ingredients"
+ },
+ "to serve: corn tortillas, guacamole, pickled red onion, cilantro": {
+  "read_as": [
+   "corn tortillas, to serve",
+   "guacamole, to serve",
+   "pickled red onion, to serve",
+   "cilantro, to serve"
+  ],
+  "why": "list"
+ },
+ "warm tortillas, avocado slices, lime wedges for serving": {
+  "read_as": [
+   "tortillas (warm), to serve",
+   "avocado, sliced, to serve",
+   "lime wedges, to serve"
+  ],
+  "why": "list"
+ },
+ "cucumbers, tomatoes, onion": {
+  "read_as": [
+   "cucumbers",
+   "tomatoes",
+   "onion"
+  ],
+  "why": "list"
+ },
+ "jalapeños, avocado, hot sauce, lime": {
+  "read_as": [
+   "jalapeños",
+   "avocado",
+   "hot sauce",
+   "lime"
+  ],
+  "why": "list"
+ },
+ "Finely diced red onion, celery, and dill pickles": {
+  "read_as": [
+   "red onion, finely diced",
+   "celery, finely diced",
+   "dill pickles, finely diced"
+  ],
+  "why": "list"
+ },
+ "Fresh chives, sesame seeds and fried shallots to serve": {
+  "read_as": [
+   "fresh chives, to serve",
+   "sesame seeds, to serve",
+   "fried shallots, to serve"
+  ],
+  "why": "list"
+ },
+ "Chilli crisp, chilli sauce or sriracha (optional)": {
+  "read_as": [
+   "chilli crisp (optional, or other chilli sauce or sriracha)"
+  ],
+  "why": "alternatives"
+ },
+ "½ tsp coriander": {
+  "read_as": [
+   "½ tsp ground coriander"
+  ],
+  "why": "spice: listed among ground spices"
+ },
+ "1 tsp coriander": {
+  "read_as": [
+   "1 tsp ground coriander"
+  ],
+  "why": "spice: listed among ground spices"
+ },
+ "2 tsp coriander": {
+  "read_as": [
+   "2 tsp ground coriander"
+  ],
+  "why": "spice: listed among ground spices"
+ },
+ "1 1/2 tsp coriander": {
+  "read_as": [
+   "1 1/2 tsp ground coriander"
+  ],
+  "why": "spice: listed among ground spices"
+ },
+ "1 tsp thyme": {
+  "read_as": [
+   "1 tsp dried thyme"
+  ],
+  "why": "listed with dried basil and oregano"
+ },
+ "1.5 tbsp thyme": {
+  "read_as": [
+   "1.5 tbsp dried thyme"
+  ],
+  "why": "listed among dried spices"
+ },
+ "1/8 tsp cardamon": {
+  "read_as": [
+   "1/8 tsp cardamon"
+  ],
+  "why": "ground spice"
+ },
+ "2 cups shredded coconut": {
+  "read_as": [
+   "2 cups desiccated coconut (shredded)"
+  ],
+  "why": "UK name"
+ },
+ "Optional:": {
+  "read_as": [],
+  "why": "a heading saved as an ingredient by mistake",
+  "drop": true
+ },
+ "Filling of choice": {
+  "read_as": [
+   "filling of choice"
+  ],
+  "why": "placeholder"
+ },
+ "Juice of ½ a lemon": {
+  "read_as": [
+   "½ lemon, juiced"
+  ],
+  "why": "plain"
+ },
+ "Juice of half a lemon": {
+  "read_as": [
+   "½ lemon, juiced"
+  ],
+  "why": "plain"
+ },
+ "1/2 a shallot": {
+  "read_as": [
+   "1/2 shallot"
+  ],
+  "why": "plain"
+ },
+ "1/4-1/3 of an onion, finely sliced": {
+  "read_as": [
+   "1/4-1/3 onion, finely sliced"
+  ],
+  "why": "plain"
+ },
+ "half lime, juice only": {
+  "read_as": [
+   "½ lime, juiced"
+  ],
+  "why": "plain"
+ },
+ "1 box of protein pasta": {
+  "read_as": [
+   "1 box protein pasta"
+  ],
+  "why": "plain"
+ },
+ "Good crack of black pepper": {
+  "read_as": [
+   "1 good crack black pepper"
+  ],
+  "why": "vague amount"
+ },
+ "1 heaped tosp peanut butter": {
+  "read_as": [
+   "1 heaped tbsp peanut butter"
+  ],
+  "why": "typo: tosp = tbsp"
+ },
+ "2 tosp sunbutter": {
+  "read_as": [
+   "2 tbsp sunbutter"
+  ],
+  "why": "typo: tosp = tbsp"
+ },
+ "1 flat tsp baking powder": {
+  "read_as": [
+   "1 level tsp baking powder"
+  ],
+  "why": "flat = level"
+ },
+ "a few tbsp breadcrumbs": {
+  "read_as": [
+   "3 tbsp breadcrumbs (a few)"
+  ],
+  "why": "\"a few\" read as 3"
+ },
+ "100ml ish of chicken stock": {
+  "read_as": [
+   "~100ml chicken stock"
+  ],
+  "why": "approximate"
+ },
+ "100ml or so chicken stock": {
+  "read_as": [
+   "~100ml chicken stock"
+  ],
+  "why": "approximate"
+ },
+ "Just under 1/2 cup kimchi, chopped": {
+  "read_as": [
+   "1/2 cup kimchi, chopped (just under)"
+  ],
+  "why": "approximate"
+ },
+ "A little less than 1/4 tsp nutmeg": {
+  "read_as": [
+   "1/4 tsp nutmeg (a little less)"
+  ],
+  "why": "approximate"
+ },
+ "A little lemon zest": {
+  "read_as": [
+   "lemon zest (a little)"
+  ],
+  "why": "vague amount"
+ },
+ "A little oil, for frying": {
+  "read_as": [
+   "oil (a little), for frying"
+  ],
+  "why": "vague amount"
+ },
+ "Enough water to cover the chicken (approx. 1.5 litres)": {
+  "read_as": [
+   "~1.5 litres water (enough to cover the chicken)"
+  ],
+  "why": "amount was in brackets"
+ },
+ "12 large or 16 -20 small lettuce leaves (I used baby cos/romaine), eg iceberg, butter lettuce": {
+  "read_as": [
+   "12 large lettuce leaves (16 to 20 if small), I used baby cos / romaine, eg iceberg, butter lettuce"
+  ],
+  "why": "size equivalent"
+ },
+ "1 pint cherry tomatoes": {
+  "read_as": [
+   "1 pint cherry tomatoes"
+  ],
+  "why": "US pint punnet"
+ },
+ "250g pack brown precooked rice": {
+  "read_as": [
+   "1 pack brown precooked rice (250g)"
+  ],
+  "why": "pack size"
+ },
+ "1 pot (~160g) yoghurt of choice": {
+  "read_as": [
+   "1 pot yoghurt of choice (~160g)"
+  ],
+  "why": "pack size"
+ },
+ "1 tub (125g) vanilla greek yoghurt (l use chobani fit)": {
+  "read_as": [
+   "1 tub vanilla Greek yoghurt (125g), l use chobani fit"
+  ],
+  "why": "pack size"
+ },
+ "1/2 pouch jasmine rice": {
+  "read_as": [
+   "1/2 pouch jasmine rice"
+  ],
+  "why": "pack"
+ },
+ "120g drained weight tuna in brine": {
+  "read_as": [
+   "120g tuna in brine (drained weight)"
+  ],
+  "why": "state"
+ },
+ "1 cup coconut yoghurt (natural": {
+  "read_as": [
+   "1 cup coconut yoghurt (natural)"
+  ],
+  "why": "missing bracket"
+ },
+ "2 sea bass fillets (or bream), ~150g each": {
+  "read_as": [
+   "2 sea bass fillets (~150g each), or bream"
+  ],
+  "why": "plain"
+ },
+ "1/4 cup refined coconut oil melted and cooled": {
+  "read_as": [
+   "1/4 cup refined coconut oil, melted and cooled"
+  ],
+  "why": "plain"
+ },
+ "2 medium carrots peeled cut into thin batons": {
+  "read_as": [
+   "2 medium carrots, peeled, cut into thin batons"
+  ],
+  "why": "plain"
+ },
+ "1 x firm block firm tofu, (about 280g) cut into 1cm cubes": {
+  "read_as": [
+   "1 block firm tofu (about 280g), cut into 1cm cubes"
+  ],
+  "why": "plain"
+ },
+ "3 cans (3 × 400g) hearts of palm, drained and mashed": {
+  "read_as": [
+   "3 cans hearts of palm (400g each), drained and mashed"
+  ],
+  "why": "pack size"
+ },
+ "4 × 100g packets ramen noodles — use GF rice noodles": {
+  "read_as": [
+   "4 packs ramen noodles (100g each), use GF rice noodles"
+  ],
+  "why": "pack size"
+ },
+ "4 x 5oz cans tuna in water": {
+  "read_as": [
+   "4 cans tuna in water (5oz each)"
+  ],
+  "why": "pack size"
+ },
+ "1x 425g can tuna": {
+  "read_as": [
+   "1 can tuna (425g)"
+  ],
+  "why": "pack size"
+ },
+ "1 x 16oz block extra firm tofu": {
+  "read_as": [
+   "1 block extra firm tofu (16oz)"
+  ],
+  "why": "pack size"
+ },
+ "1 × 225g block smoked firm tofu, crumbled": {
+  "read_as": [
+   "1 block smoked firm tofu (225g), crumbled"
+  ],
+  "why": "pack size"
+ },
+ "2 second cooking spray oil": {
+  "read_as": [
+   "2 seconds cooking spray oil"
+  ],
+  "why": "spray time"
+ },
+ "1 second spray oil": {
+  "read_as": [
+   "1 second spray oil"
+  ],
+  "why": "spray time"
+ },
+ "½ tsp ground ground cloves": {
+  "read_as": [
+   "½ tsp ground cloves"
+  ],
+  "why": "repeated word"
+ },
+ "2 hot smoked chilli salmon fillets, flaked": {
+  "read_as": [
+   "2 hot-smoked chilli salmon fillets, flaked"
+  ],
+  "why": "hot-smoked, not hot"
+ },
+ "5g pistachios (around 10), crushed — half for base, half for topping": {
+  "read_as": [
+   "5g pistachios, crushed, around 10, half for base, half for topping"
+  ],
+  "why": "note"
+ },
+ "1 cup shredded Mexican cheese blend": {
+  "read_as": [
+   "1 cup Mexican cheese blend, shredded"
+  ],
+  "why": "plain"
+ },
+ "spicy mayo (1 tbsp Greek yoghurt + 1 tsp sriracha + 1/2 tsp salt)": {
+  "read_as": [
+   "1 tbsp Greek yoghurt (for spicy mayo)",
+   "1 tsp sriracha (for spicy mayo)",
+   "1/2 tsp salt (for spicy mayo)"
+  ],
+  "why": "homemade: recipe is in the brackets"
+ },
+ "115g (4oz) tin tomato sauce": {
+  "read_as": [
+   "1 tin tomato sauce (115g / 4oz)"
+  ],
+  "why": "pack size"
+ },
+ "150g minced pork": {
+  "read_as": [
+   "150g pork mince"
+  ],
+  "why": "same product"
+ },
+ "1 bag pre-shredded coleslaw mix": {
+  "read_as": [
+   "1 bag coleslaw mix, pre-shredded"
+  ],
+  "why": "plain"
+ },
+ "1.5kg (3 lb) bone-in, skin-on chicken thighs": {
+  "read_as": [
+   "1.5kg (3 lb) bone-in skin-on chicken thighs"
+  ],
+  "why": "plain wording"
+ },
+ "4 tsp salt dissolved in 1 1/2 cups boiling water": {
+  "read_as": [
+   "4 tsp salt, dissolved in 1 1/2 cups boiling water"
+  ],
+  "why": "plain wording"
+ },
+ "1 tsp each tamarind paste, honey, fish sauce, sriracha": {
+  "read_as": [
+   "1 tsp tamarind paste",
+   "1 tsp honey",
+   "1 tsp fish sauce",
+   "1 tsp sriracha"
+  ],
+  "why": "\"each\""
+ },
+ "200g TTD Medjool dates, pittec": {
+  "read_as": [
+   "200g Medjool dates, pitted"
+  ],
+  "why": "typo: pittec = pitted"
+ },
+ "270g vermicelli noodles, somen or soba noodles": {
+  "read_as": [
+   "270g vermicelli noodles (or somen noodles or soba noodles)"
+  ],
+  "why": "alternatives"
+ },
+ "1/2 cup plain Greek yogurt (0%)": {
+  "read_as": [
+   "1/2 cup 0% plain Greek yogurt"
+  ],
+  "why": "0% = fat-free"
+ },
+ "1 tbsp oregano or thyme": {
+  "read_as": [
+   "1 tbsp dried oregano (or dried thyme)"
+  ],
+  "why": "measured by the spoon, so dried"
+ },
+ "neutral oil, for frying, generous (~30g absorbed)": {
+  "read_as": [
+   "~30g neutral oil, for frying (generous amount, 30g is what gets absorbed)"
+  ],
+  "why": "the recipe gives the weight that ends up in the food"
+ },
+ "optional: pickled jalapeños, diced avocado, fresh coriander": {
+  "read_as": [
+   "pickled jalapeños (optional)",
+   "avocado, diced (optional)",
+   "coriander, fresh (optional)"
+  ],
+  "why": "list"
+ },
+ "Optional: cucumber, avocado, edamame": {
+  "read_as": [
+   "cucumber (optional)",
+   "avocado (optional)",
+   "edamame (optional)"
+  ],
+  "why": "list"
+ },
+ "1 red capsicum (bell pepper), deseeded and finely sliced": {
+  "read_as": [
+   "1 red capsicum, deseeded and finely sliced"
+  ],
+  "why": "same vegetable"
+ },
+ "Diced cucumber, julienned carrot, finely sliced red radish": {
+  "read_as": [
+   "cucumber, diced",
+   "carrot, julienned",
+   "radish (red), finely sliced"
+  ],
+  "why": "list"
+ },
+ "30g of nuts (cashews and walnuts)": {
+  "read_as": [
+   "30g mixed nuts (cashews and walnuts)"
+  ],
+  "why": "a mix with one total weight"
+ },
+ "spring onions, coriander & sesame seeds to serve": {
+  "read_as": [
+   "spring onions, to serve",
+   "coriander, to serve",
+   "sesame seeds, to serve"
+  ],
+  "why": "list"
+ },
+ "1 tbsp neutral oil (coconut or veg)": {
+  "read_as": [
+   "1 tbsp neutral oil (coconut / veg)"
+  ],
+  "why": "examples"
+ },
+ "1 tsp chilli powder (gochugaru or similar)": {
+  "read_as": [
+   "1 tsp gochugaru (or chilli powder)"
+  ],
+  "why": "the recipe means gochugaru; ordinary chilli powder is the stand-in"
+ },
+ "2 cups cooked rice, cooled (jasmine rice)": {
+  "read_as": [
+   "2 cups cooked jasmine rice, cooled"
+  ],
+  "why": "the note names the rice"
+ },
+ "¼ cup lemon juice (1 lemon)": {
+  "read_as": [
+   "¼ cup lemon juice (from 1 lemon)"
+  ],
+  "why": "where the juice comes from"
+ },
+ "1 heaping cup flour (blended rolled oats)": {
+  "read_as": [
+   "1 heaping cup oat flour (blended rolled oats)"
+  ],
+  "why": "blended oats are oat flour"
+ },
+ "Diced tomato, onion, and pickles": {
+  "read_as": [
+   "tomato, diced",
+   "onion, diced",
+   "pickles, diced"
+  ],
+  "why": "list"
+ },
+ "250g chicken breast, seasoned with garlic, paprika, herbs and lemon juice": {
+  "read_as": [
+   "250g chicken breast, seasoned",
+   "garlic, for the chicken",
+   "paprika, for the chicken",
+   "mixed herbs, for the chicken",
+   "lemon juice, for the chicken"
+  ],
+  "why": "seasonings are ingredients too"
+ },
+ "500ml neutral oil (canola, veg, peanut, grapeseed etc.)": {
+  "read_as": [
+   "500ml neutral oil (canola / veg / peanut / grapeseed etc)"
+  ],
+  "why": "examples"
+ },
+ "2 slices bread of choice (sourdough)": {
+  "read_as": [
+   "2 slices bread of choice (e.g. sourdough)"
+  ],
+  "why": "example"
+ },
+ "1/3 cup sweetener (stevia or splenda brown sugar)": {
+  "read_as": [
+   "1/3 cup sweetener (stevia / splenda brown sugar)"
+  ],
+  "why": "examples"
+ },
+ "1l vegetable stock (1-2 stock cubes)": {
+  "read_as": [
+   "1l vegetable stock (made with 1-2 stock cubes)"
+  ],
+  "why": "how the stock is made"
+ },
+ "2¼ cups (450g) cooked sushi rice, seasoned with 3 tbsp rice wine vinegar and 1 tsp sugar": {
+  "read_as": [
+   "2¼ cups (450g) cooked sushi rice, seasoned",
+   "3 tbsp rice wine vinegar (for the sushi rice)",
+   "1 tsp sugar (for the sushi rice)"
+  ],
+  "why": "seasonings are ingredients too"
+ },
+ "1 2/3 cups tomato passata (tomato puree)": {
+  "read_as": [
+   "1 2/3 cups tomato passata (US tomato puree)"
+  ],
+  "why": "US tomato puree is passata"
+ },
+ "30g whey protein powder (vanilla or chocolate)": {
+  "read_as": [
+   "30g whey protein powder (vanilla / chocolate)"
+  ],
+  "why": "flavours"
+ },
+ "1/4 cup buckwheat (soaked overnight in 1/2 cup water + 1/2 tbsp apple cider vinegar)": {
+  "read_as": [
+   "1/4 cup buckwheat (soaked overnight in 1/2 cup water and the vinegar)",
+   "1/2 tbsp apple cider vinegar (for soaking the buckwheat)"
+  ],
+  "why": "two ingredients"
+ },
+ "1 tbsp grass-fed gelatin, bloomed in 1/2 cup water": {
+  "read_as": [
+   "1 tbsp grass-fed gelatin (bloomed in 1/2 cup water)"
+  ],
+  "why": "water used to prepare it"
+ },
+ "½ cup reduced fat Mexican blend shredded cheese (omit or sub DF cheese to keep DF)": {
+  "read_as": [
+   "½ cup reduced fat Mexican blend shredded cheese (or dairy-free cheese to keep DF), or omit to keep DF"
+  ],
+  "why": "alternative"
+ },
+ "g Black Pepper, to taste": {
+  "read_as": [
+   "Black Pepper, to taste"
+  ],
+  "why": "stray \"g\" with no number; amount left blank (Saffron, 2027-01-01)"
+ },
+ "g Salt, to taste": {
+  "read_as": [
+   "Salt, to taste"
+  ],
+  "why": "stray \"g\" with no number; amount left blank (Saffron, 2027-01-01)"
+ },
+ "g almond butter": {
+  "read_as": [
+   "almond butter"
+  ],
+  "why": "stray \"g\" with no number; amount left blank (Saffron, 2027-01-01)"
+ },
+ "g avocado, for topping": {
+  "read_as": [
+   "avocado, for topping"
+  ],
+  "why": "stray \"g\" with no number; amount left blank (Saffron, 2027-01-01)"
+ },
+ "g chocolate chips (optional)": {
+  "read_as": [
+   "chocolate chips (optional)"
+  ],
+  "why": "stray \"g\" with no number; amount left blank (Saffron, 2027-01-01)"
+ },
+ "g cinnamon": {
+  "read_as": [
+   "cinnamon"
+  ],
+  "why": "stray \"g\" with no number; amount left blank (Saffron, 2027-01-01)"
+ },
+ "g cinnamon (optional)": {
+  "read_as": [
+   "cinnamon (optional)"
+  ],
+  "why": "stray \"g\" with no number; amount left blank (Saffron, 2027-01-01)"
+ },
+ "g maple syrup": {
+  "read_as": [
+   "maple syrup"
+  ],
+  "why": "stray \"g\" with no number; amount left blank (Saffron, 2027-01-01)"
+ },
+ "g strawberries": {
+  "read_as": [
+   "strawberries"
+  ],
+  "why": "stray \"g\" with no number; amount left blank (Saffron, 2027-01-01)"
+ },
+ "g yoghurt": {
+  "read_as": [
+   "yoghurt"
+  ],
+  "why": "stray \"g\" with no number; amount left blank (Saffron, 2027-01-01)"
+ },
+ "1 tin salmon fillets": {
+  "read_as": [
+   "1 tin tinned salmon (fillets)"
+  ],
+  "why": "salmon from a tin, not fresh salmon"
+ },
+ "Rice, soba or vermicelli noodles": {
+  "read_as": [
+   "rice noodles (or soba noodles or rice vermicelli noodles)"
+  ],
+  "why": "three kinds of noodle, not rice"
+ },
+ "1/2 tsp fennel powder (sub more garam masala)": {
+  "read_as": [
+   "1/2 tsp ground fennel (or garam masala)"
+  ],
+  "why": "garam masala is a stand-in"
+ },
+ "1 tbsp yoghurt (use dairy-free soya or coconut yoghurt)": {
+  "read_as": [
+   "1 tbsp dairy-free yoghurt (or soya yoghurt or coconut yoghurt)"
+  ],
+  "why": "the recipe asks for a dairy-free one"
+ },
+ "¾ cup raspberries, fresh or frozen": {
+  "read_as": [
+   "¾ cup raspberries, fresh (or frozen raspberries)"
+  ],
+  "why": "frozen raspberries are their own ingredient elsewhere"
+ },
+ "1 tin coconut milk (light or full fat)": {
+  "read_as": [
+   "1 tin coconut milk (full fat) (or light coconut milk)"
+  ],
+  "why": "light coconut milk is a different product"
+ },
+ "1 tin coconut milk (light or regular)": {
+  "read_as": [
+   "1 tin coconut milk (or light coconut milk)"
+  ],
+  "why": "light coconut milk is a different product"
+ },
+ "A handful (about 6) medjool dates, soaked in hot water": {
+  "read_as": [
+   "~6 medjool dates, soaked in hot water (about a handful)"
+  ],
+  "why": "the count is more exact than the handful"
+ }
+}
