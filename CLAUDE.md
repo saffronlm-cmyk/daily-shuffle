@@ -36,8 +36,12 @@ Single user (Saffron), no auth, deployed as static files.
     **not yet run against live data** — see the workstream section below.
   - **Ingredient sorting** (Supabase move, Part A): `sort_ingredients.py` turns every
     ingredient sentence into fields, `check_sorted_ingredients.py` tests the result, and
-    `ingredient_cases.json` holds the worked examples both must satisfy. Offline, writes no
-    database. Reads `ingredient-line-decisions.json`, `ingredient-mapping.csv` and
+    `ingredient_cases.json` / `ingredient_weight_cases.json` hold the worked examples both must
+    satisfy. `ingredient_meanings.json` (which words justify which ingredient) and
+    `weight_reference.csv` (USDA household weights) belong to the checker alone: **never fill
+    them in from the sorter's output**, or the check agrees with itself. `plant_mistakes.py`
+    spoils copies of the data and counts what the checks catch; run it after changing a check.
+    Offline, writes no database. Reads `ingredient-line-decisions.json`, `ingredient-mapping.csv` and
     `ingredient-names.csv` at the root. It imports the density tables in
     `normalise_quantities.py`, so change those with care. Run the check after any edit to
     these files.
@@ -193,9 +197,9 @@ Single user (Saffron), no auth, deployed as static files.
 Approved by Saffron 2026-12-31. The goal: one online database holds everything, and nothing is
 hard-coded or device-only (except the Anthropic key, which never leaves the device).
 
-- **Part A, sort the ingredients** - done, but the checks have known gaps (background weights,
-  tsp/tbsp, wrong ingredient): see "Known gaps" in `ingredient-profile.md`. Close them before
-  step 6 loads anything.
+- **Part A, sort the ingredients** - done, and its checks were rebuilt on 2027-01-01 after planted
+  mistakes showed they missed most errors. What they still can't see is under "How far to trust
+  this" in `ingredient-profile.md`.
 - **Part B, put it to work** - **needs her go-ahead, not started.** (5) full backup button and
   make the cloud copy win: today `applyOverrides()` always prefers the device's copy, so
   database corrections would be hidden; (6) load the sorted rows into new tables

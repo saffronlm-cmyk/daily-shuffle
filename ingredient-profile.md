@@ -14,9 +14,9 @@ Rows counted from the sorted result. A row can appear more than once.
 
 | Oddity | Rows | What happens | Example |
 |---|---:|---|---|
-| No amount | 576 | Blank, never invented. Background weight marked "estimated" | "milk of choice" → milk, any kind |
+| No amount | 571 | Blank, never invented. Background weight marked "estimated" | "milk of choice" → milk, any kind |
 | Vague amount | 204 | Kept as a unit | "Handful of spinach" → 1 handful spinach |
-| Alternatives | 224 | First is the ingredient, the rest saved beside it | "miracle whip (120g) or mayo" → 120 g Miracle Whip (½ cup); or mayonnaise |
+| Alternatives | 231 | First is the ingredient, the rest saved beside it | "miracle whip (120g) or mayo" → 120 g Miracle Whip (½ cup); or mayonnaise |
 | Same thing named twice | - | Kept once | "scallions or green onions" → spring onions |
 | Several ingredients in one line | 50 lines | One row each | "water + 1 tsp arrowroot" → two rows |
 | "Each" | 3 lines | Full amount to every one | "1 tbsp each garlic and ginger" |
@@ -75,34 +75,45 @@ The least certain calls have `confidence` = `low`: read those first if something
 - **Two recipes with no ingredients** (Apple & Cinnamon Protein Porridge, Whole Roast Chicken):
   deleted from the database. She will add them again.
 
-## Known gaps in the checks
+## How far to trust this
 
-Found by planting mistakes in the sorted data and seeing whether any check objected (20 per kind).
+The first set of checks all passed while missing most kinds of mistake. They were rebuilt on
+2027-01-01, and `scripts/plant_mistakes.py` measures them: it spoils a copy of the data and counts
+what is caught. "Now" is a fresh set of lines (`--seed 41`), not the ones the checks were built on.
 
-| Planted mistake | Caught |
-|---|---:|
-| Amount doubled | 20 |
-| "cooked" or "dried" dropped | 19 |
-| Alternative buried in a note | 4 |
-| Wrong ingredient, line sorted by rule | 1 |
-| Range uses the low end | 1 |
-| Wrong ingredient, line settled by reading | 0 |
-| tsp and tbsp swapped | 0 |
-| "cooked" filed as an instruction | 0 |
-| Background weight three times too big | 0 |
-| Estimate labelled as stated | 0 |
-| Wrong family | 0 |
-| Question marked settled | 0 |
+| Planted mistake, 20 of each | Before | Now |
+|---|---:|---:|
+| Amount doubled | 20 | 20 |
+| "cooked" or "dried" dropped | 19 | 20 |
+| Alternative buried in a note | 4 | 20 |
+| Wrong ingredient, line sorted by rule | 1 | 20 |
+| Range uses the low end | 1 | 20 |
+| Wrong ingredient, line settled by reading | 0 | 20 |
+| tsp and tbsp swapped | 0 | 20 |
+| "cooked" filed as an instruction | 0 | 20 |
+| Wrong family | 0 | 20 |
+| Estimate labelled as stated | 0 | 20 |
+| Background weight three times too big | 0 | 18 |
+| Similar ingredient from the same family | - | 18 |
+| Similar ingredient, on every row of an ingredient | - | 19 |
+| Weight three times too big, on every row of an ingredient | - | 17 |
+| Weight half again too big, on every row of an ingredient | - | 16 |
 
-Faults already visible in the data and **not yet fixed**:
-- "1/2 tin (400g) chickpeas, drained" is weighed as 400 g: half a tin is about 200 g, less drained.
-- Drained tins are weighed with their liquid when the recipe gives the tin size.
-- The 5 g garnish default is applied to real portions: rice, tortillas, bread and guacamole "to serve".
-- Cooked and dry rice share one weight per cup (185 g).
-- "1 cup coriander, plus extra for garnish" marks the whole cup as garnish.
+What the new checks compare with:
+- **Names:** the recipe's own words, through `ingredient_meanings.json`, kept apart from the mapping.
+- **Amounts:** every number and unit read a second time by separate code.
+- **Weights:** of 3,716 converted or estimated, 1,839 agree with USDA figures to within 30%, 497 use
+  the defaults approved in `quantity-normalisation-plan.md`, 960 only agree with matching rows, and
+  420 have nothing to compare with and were read by eye.
+
+Fixed along the way: 332 weights (75 by double or more) and four wrong ingredients. Tins are now
+weighed drained, half a tin is half, cooked rice has its own weight, and a portion "to serve" is a
+portion (`grams_per: "person"`), not the 5 g garnish default. All the difficult lines have been read.
 
 ## Limits
 
 - Gram weights are typical figures for cost and macros, not measurements. A "handful" is 30 g
   whatever is in it, which is heavy for herbs.
-- The person who wrote the rules also read the samples. The scripted checks are the independent part.
+- A wrong weight applied to every row of an ingredient can still pass if USDA has no figure for it.
+- The same author wrote the rules, the checks and the meanings list, and read the samples. Only the
+  USDA figures come from outside.

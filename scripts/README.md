@@ -241,6 +241,8 @@ python3 scripts/sort_ingredients.py recipes_dump.json --out sorted_ingredients.j
 python3 scripts/check_sorted_ingredients.py recipes_dump.json sorted_ingredients.json
 # examples only, no recipe data needed:
 python3 scripts/check_sorted_ingredients.py
+# are the checks any good? spoils copies of the data and counts what is caught (about a minute):
+python3 scripts/plant_mistakes.py recipes_dump.json sorted_ingredients.json --seed 41
 ```
 
 It reads three files at the repo root, in this order:
@@ -253,6 +255,17 @@ It reads three files at the repo root, in this order:
 
 Wording it does not know becomes a question, never a guess. To teach it, add the wording to the
 mapping (or the whole line to the decisions), add an example to `ingredient_cases.json`, and run
-the check again. `recipes_dump.json` here is **not** the same shape as the file
+the check again. The checker has two files of its own, which must never be filled in from the
+sorter's output:
+
+| File | Holds |
+|---|---|
+| `ingredient_meanings.json` | Which of the recipe's words justify which ingredient, and the reviewed exceptions |
+| `weight_reference.csv` | USDA SR28 household weights (cups scaled to 250 ml), with the USDA food id for each |
+
+If a check objects, read the line first. Add an exception only when the line really is right.
+To list the weights nothing else compares, set `SHOW_UNCOMPARED=1`.
+
+`recipes_dump.json` here is **not** the same shape as the file
 `normalise_quantities.py` reads. This script imports that one's density tables, so a change there
 changes the weights here. See `ingredient-profile.md` for every oddity and its treatment.

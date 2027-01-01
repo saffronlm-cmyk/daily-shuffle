@@ -153,6 +153,12 @@ def note_piece(p, r):
     if all(ms): r['alt'] += ms; return
     m = re.match(r'(?:or|sub(?:stitute)?(?: with| for)?|alternatively|can use|swap for)[ :]+(.*)', p, re.I)
     if m and not re.match(r'(?:to taste|more|less|until|as)\b', m.group(1), re.I): r['alternatives'].append(m.group(1)); return
+    m = re.fullmatch(r'(cooked|dried|frozen) and (\w+)', p, re.I)            # "cooked and mashed" is a state and an instruction
+    if m: r['state'].append(m.group(1).lower()); p = m.group(2)
+    if re.fullmatch(r'dry weight', p, re.I): p = 'dry'
+    if re.fullmatch(r'(juice and zest|zest and juice)', p, re.I): p = 'zested and juiced'
+    if re.fullmatch(r'pre-?cooked', p, re.I): r['state'].append('pre-cooked'); return
+    if re.match(r'plus (?:extra|more)\b', p, re.I): r['prep'].append(p); return   # only the extra is for garnish, not the whole amount
     for pat, lab in PURPOSE:
         if re.fullmatch(pat, p, re.I) and not r['purpose']: r['purpose'] = lab; return
     m = re.match(r'(.*\S)\s+(?:to|for) garnish$', p, re.I)
@@ -377,6 +383,22 @@ DENSE.update({k: POWDER for k in ('chicken stock powder', 'vegetable stock powde
 DENSE.update({k: LIQUID for k in ('egg white', 'liquid egg whites', 'chocolate protein shake', 'lemon extract', 'liquid smoke', 'jalapeño brine', 'apple sauce', 'ginger dressing')})
 DENSE.update({'butternut squash': (3, 9, 150), 'sugar snap peas': (2, 6, 100), 'gelatine': (3, 9, 150), 'ground coffee': (2, 5, 85), 'instant coffee': (1, 3, 50),
               'salted spread': (5, 14, 240), 'lemon zest': (2, 6, 100), 'orange zest': (2, 6, 100), 'pico de gallo': (5, 15, 240), 'fresh turmeric': (2, 6, 100)})
+# Corrected 2027-01-01 against USDA household weights (scripts/weight_reference.csv), cups scaled to 250 ml.
+DENSE.update({
+    'garlic': (2.8, 8.4, 144), 'garlic powder': (3.1, 9.7, 155), 'chilli flakes': (1.8, 5.3, 85), 'cayenne pepper': (1.8, 5.3, 85),
+    'ground ginger': (1.8, 5.2, 85), 'turmeric': (3, 9.4, 150), 'dried basil': (.7, 2.1, 35), 'dried parsley': (.5, 1.6, 27),
+    'dill': (.2, .6, 9.4), 'mint': (1.9, 5.7, 95), 'basil': (.9, 2.65, 44), 'Thai basil': (.9, 2.65, 44), 'jalapeño': (1.9, 5.7, 95),
+    'chilli': (3, 9, 158), 'cucumber': (2.2, 6.5, 110), 'Persian cucumber': (2.2, 6.5, 110), 'celery': (2.1, 6.4, 107),
+    'cabbage': (2, 6, 94), 'red cabbage': (2, 6, 94), 'coleslaw mix': (2, 6, 94), 'lettuce': (1, 3, 50), 'iceberg lettuce': (1.5, 4.5, 76),
+    'broccoli': (2, 6, 96), 'sweet potato': (2.8, 8.4, 140), 'cherry tomato': (3, 9, 157), 'apple': (2.6, 8, 132), 'carrot': (2.7, 8, 135),
+    'onion': (3.3, 10, 169), 'red onion': (3.3, 10, 169), 'medjool date': (3, 9, 155), 'feta': (3, 9.5, 158), 'gelatine': (2.4, 7, 112),
+    'chickpea flour': (1.9, 5.8, 97), 'sweetcorn': (2.9, 8.6, 144), 'peas': (2.8, 8.5, 142), 'frozen peas': (2.8, 8.5, 142),
+    'edamame': (3.3, 9.8, 164), 'black beans': (3.6, 11, 182), 'kimchi': (3.2, 9.5, 158),
+    'chocolate chips': (3.6, 10.8, 180), 'dark chocolate chips': (3.6, 10.8, 180), 'dairy-free chocolate chips': (3.6, 10.8, 180),
+    'lemongrass': (1.6, 4.8, 71), 'nutritional yeast': (1.7, 5, 80), 'chocolate peanut butter powder': (2, 6, 100), 'pancake and waffle mix': (2.6, 7.8, 130),
+    'coconut flour': (2.4, 7, 118), 'tapioca flour': (2.5, 7.6, 127), 'Asian greens': (1.5, 4.5, 74), 'Chinese broccoli': (1.9, 5.6, 93), 'firm tofu': (5.3, 16, 266), 'adobo sauce': (5, 15, 250), 'clear rice wine': (5, 15, 250), 'crispy fried shallots': (1.3, 4, 60), 'dried dill': (1, 3.1, 50)})
+COOKED_CUP = {'brown rice': 213, 'rice': 167, 'white rice': 167, 'jasmine rice': 167, 'sushi rice': 167}   # dry rice is 185
+LEAF_CUP = {'mint': 25, 'basil': 25, 'Thai basil': 25}                   # whole leaves; chopped herbs pack down to about twice that or more
 # Where the ingredient itself has no figure, its family usually does.
 FAMILY_DENSE = {'sauces': (5.5, 16, 275), 'chilli oil': (4.5, 14, 227), 'curry paste': (5, 16, 263), 'nut butter': (5, 16, 263),
                 'nuts': (2.5, 8, 130), 'sweetener': (4, 12, 200), 'herbs': (.5, 2, 30)}
@@ -405,10 +427,24 @@ UNIT_ITEM = {('leaf', 'lettuce'): 10, ('leaf', 'little gem lettuce'): 5, ('leaf'
              ('stick', 'cinnamon stick'): 3, ('leaf', 'kaffir lime leaf'): .2, ('sheet', 'nori'): 3, ('sheet', 'rice paper'): 8,
              ('stalk', 'leek'): 90, ('slice', 'lime'): 5, ('slice', 'lemon'): 7, ('slice', 'peach'): 15, ('fillet', 'salmon'): 130,
              ('pint', 'cherry tomato'): 300, ('stick', 'butter'): 113, ('stick', 'unsalted butter'): 113}
+UNIT_ITEM.update({('bunch', 'Tenderstem broccoli'): 200, ('bunch', 'Chinese broccoli'): 200, ('bunch', 'lettuce'): 300})
+PIECE.update({'Shin Ramyun noodles': 120, 'lemon zest': 6, 'lime zest': 4, 'orange zest': 10, 'crispy onions': 10, 'crispy fried shallots': 10, 'sun-dried tomato': 3})
+EGG = {'small': 42, 'medium': 50, 'large': 60, 'extra large': 68}    # UK sizes, without the shell
+# No amount given, and a real portion of food rather than a garnish: one person's helping, not the 5 g garnish default.
+PORTION = [(r'\brice$', 180), (r'noodles$', 180), (r'quinoa|couscous', 180), (r'tortilla|wrap$', 45), (r'bread$', 50), (r'flatbread|naan', 80),
+           (r'guacamole|houmous|hummus', 40), (r'^avocado$', 75), (r'^banana$', 59), (r'ice cream', 60), (r'broccoli', 80),
+           (r'chips$(?<!chocolate chips)', 30), (r'crackers', 20), (r'^feta$', 30), (r'^cucumber$', 50), (r'^edamame$', 80), (r'^kimchi$', 30),
+           (r'^bean sprouts$', 30), (r'berries$', 80), (r'chicken skin', 15), (r'mixed nuts|roasted peanuts', 15), (r'spread$', 15)]
+TIN = {'tinned salmon': 170, 'water chestnuts': 140, 'bamboo shoots': 140}   # a usual UK tin, drained
+NO_WEIGHT = {'chicken jus'}                                              # quantity-normalisation-plan.md 3.6.4
+# What is left of a tin's printed weight once drained. Tuna, beans and chickpeas are always used drained.
+DRAINED = [(r'chickpea|bean', .6, True), (r'tuna', .7, True), (r'salmon', .8, False), (r'palm', .55, False), (r'sweetcorn', .8, True)]
 FLUID = {'milk', 'stock'}   # US recipes give these in fluid ounces
 JUICE = {'lemon': 45, 'lime': 30, 'orange': 80}; ZEST = {'lemon': 6, 'lime': 4, 'orange': 10}
 
-def density(ing, unit, family=''):
+def density(ing, unit, family='', state=()):
+    if unit == 'cup' and 'cooked' in ' '.join(state).split() and ing in COOKED_CUP: return COOKED_CUP[ing]
+    if unit == 'cup' and ing in LEAF_CUP and not re.search('chopped|minced|packed', ' '.join(state)): return LEAF_CUP[ing]
     i = {'tsp': 0, 'tbsp': 1, 'cup': 2}[unit]
     for k in (ing, 'protein powder' if ing.endswith('protein powder') else None):
         if k in DENSE: return DENSE[k][i]
@@ -416,16 +452,29 @@ def density(ing, unit, family=''):
     cls = nq.classify(ing); v = nq.DENSITY[cls][unit] if cls else None
     return v if v is not None else nq.DENSITY['liquidfb' if nq._is_liquid(ing) else 'solidfb'][unit]
 
-def to_grams(q, unit, ing, family=''):
+def to_grams(q, unit, ing, family='', state=()):
     if unit in MASS: return q * MASS[unit]
     if unit in VOL:
         cls = nq.classify(ing); return q * VOL[unit] * ((nq.DENSITY[cls]['mlden'] if cls else None) or 1)
-    if unit in SPOONS: return q * density(ing, unit, family)
+    if unit in SPOONS: return q * density(ing, unit, family, state)
     return None
 
 FAMILY_SERVING = {'sauces': 15, 'soy sauce': 15, 'vinegar': 15, 'chilli oil': 5, 'mayonnaise': 15, 'mustard': 5, 'cheese': 40, 'stock': 250, 'flour': 10}
 
 def grams(r, ing, family=''):
+    """Weight, with two corrections for tins: half of a 400 g tin is 200 g, and drained food weighs less than the tin."""
+    if r['unit'] == 'tin' and r['qty'] and r['qty'] < 1:
+        whole = [a for a in r['alt'] if a['unit'] in MASS and not a.get('approx') and not a.get('each')]
+        if whole:                                                         # "1/2 tin (400g)": the bracket is the size of the tin
+            a = whole[0]; r['alt'].remove(a); r['pack_qty'], r['pack_unit'] = a['qty'], a['unit']
+    g, src = plain_grams(r, ing, family)
+    if r['unit'] == 'tin' and g and not any(a.get('approx') for a in r['alt']) and (r['pack_qty'] or any(a['unit'] in MASS for a in r['alt'])):
+        drained = any('drained' in x for x in r['state'] + r['prep'])
+        for pat, left, always in DRAINED:
+            if re.search(pat, ing) and (drained or always): return g * left, 'estimated'
+    return g, src
+
+def plain_grams(r, ing, family=''):
     """-> (grams, source). Order: stated weight, pack x size, converted measure, typical piece; else unresolved."""
     q, u = r['qty'], r['unit']
     if q is not None and u == 'oz' and family in FLUID: return q * 29.57 * to_grams(1, 'ml', ing), 'converted'
@@ -440,7 +489,17 @@ def grams(r, ing, family=''):
         for a in r['alt']:
             if a['unit'] in MASS: return a['qty'] * MASS[a['unit']] * ((q or 1) if a.get('each') else 1), 'converted'
     if q is None:
-        if r['purpose'] in ('to garnish', 'to serve', 'to top') or r['optional']: return 5, 'estimated'
+        if ing in NO_WEIGHT: return None, 'unresolved'
+        if ing == 'garlic': return 10, 'estimated'
+        if ing == 'Shin Ramyun noodles': return PIECE[ing], 'estimated'
+        if u in ('dash', 'pinch'): return 3 * nq.VAGUE[u], 'estimated'    # "a few dashes"
+        for a in r['alt']:                                                # "Sugar (a pinch)"
+            if a['unit'] in nq.VAGUE: return a['qty'] * nq.VAGUE[a['unit']], 'estimated'
+        if family in ('salt', 'pepper', 'spice', 'spice mix', 'seasoning', 'cinnamon', 'nutmeg', 'paprika', 'cumin', 'turmeric', 'chilli flakes', 'chilli powder') or ing.startswith('dried mixed') or ing in ('dried oregano', 'dried thyme'):
+            return (1 if 'salt' in ing.lower() else .5), 'estimated'      # never the 5 g garnish default, which is for leaves and seeds
+        if r['purpose'] in ('to garnish', 'to serve', 'to top') or r['optional']:
+            return next((g for pat, g in PORTION if re.search(pat, ing)), 5), 'estimated'
+        if ing in ('lemon zest', 'lime zest', 'orange zest', 'crispy onions', 'crispy fried shallots'): return PIECE[ing], 'estimated'
         if nq._is_seasoning(ing): return (1 if 'salt' in ing.lower() else .5), 'estimated'
         for a in r['alt']:
             if to_grams(1, a['unit'], ing): return a['qty'] * to_grams(1, a['unit'], ing), 'converted'
@@ -451,10 +510,11 @@ def grams(r, ing, family=''):
     if u in SPOONS:
         for a in r['alt']:
             if a['unit'] in MASS: return to_grams(a['qty'], a['unit'], ing), 'converted'
-        return to_grams(q, u, ing, family) * mult, 'converted'
+        return to_grams(q, u, ing, family, [x for x in r['state'] + r['prep'] if isinstance(x, str)]) * mult, 'converted'
     big = {'small': .7, 'large': 1.4, 'extra large': 1.6}.get(r['size'], 1)
     if u in ('cm', 'inch'): return q * (6 if u == 'cm' else 15), 'estimated'
     if u in ('tin',):
+        if ing in TIN: return q * TIN[ing], 'estimated'
         w = 400 if re.search('coconut|tomato|passata', ing) else 240 if re.search('bean|chickpea|sweetcorn', ing) else 100 if re.search('tuna|salmon', ing) else 400
         return q * w, 'estimated'
     if u == 'serving' and ing.endswith('protein powder'): return q * 30, 'estimated'
@@ -462,6 +522,7 @@ def grams(r, ing, family=''):
     if u in nq.VAGUE and u not in ('bunch',): return q * nq.VAGUE[u] * big, 'estimated'
     if u == 'bunch': return q * 30, 'estimated'
     if u in LOOSE_G: return q * LOOSE_G[u], 'estimated'
+    if ing == 'egg' and u is None: return q * EGG.get(r['size'], 50), 'estimated'
     if u in (None, 'head', 'fillet', 'piece'):
         g = PIECE.get(ing) or nq.count_grams(ing)[1]
         if ing in JUICE and any('juiced' in p for p in r['prep']): g = JUICE[ing] + (ZEST[ing] if any('zested' in p for p in r['prep']) else 0)
@@ -609,7 +670,8 @@ def sort_one(raw, text, question, how, rules, title, why):
     rec = dict(original_text=raw, read_as=text if how == 'ai' else None, ingredient=ing, family=n['family'], qty=r['qty'], qty_min=r['qty_min'], qty_max=r['qty_max'],
                unit=r['unit'], compound=r.get('compound'), pack_qty=r['pack_qty'], pack_unit=r['pack_unit'], alt_measures=alt, approx=approx, size=r['size'],
                state=tidy(r['state']), kind=tidy(r.get('kind', [])), prep=tidy(r['prep']), alternatives=alts, any_kind='any_kind' in flags, optional=r['optional'],
-               purpose=r['purpose'], grams=None if g is None else round(g, 2), grams_source=src, flags=flags,
+               purpose=r['purpose'], grams=None if g is None else round(g, 2), grams_source=src,
+               grams_per='person' if r['qty'] is None and g and any(w >= 30 and g == w and re.search(pat, ing) for pat, w in PORTION) else 'recipe', flags=flags,
                plural_wording=name.endswith('s') and name != n['singular'].lower() or bool(re.search(r'(?:ies|oes|ves)$', name)),
                decided_by=how, why=why, status='question' if question else 'settled', question=question or None, phrase=name)
     # State the recipe already says in the name is not repeated.

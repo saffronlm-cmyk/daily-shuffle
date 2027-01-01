@@ -8,7 +8,7 @@ With no arguments it runs only the worked examples in ingredient_cases.json, whi
 recipe data. These checks share no maths with the sorter where it matters: conversions
 and number reading are done again here from scratch.
 """
-import csv, json, os, re, sys
+import csv, functools, json, os, re, sys, unicodedata
 from collections import Counter, defaultdict
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sort_ingredients as S
@@ -20,6 +20,35 @@ def report(name, bad, total=None, show=15):
     for b in bad[:show]: print('        ', b)
     fails += bool(bad)
 
+# ---- reading the original again, without the sorter's own code or its mapping table
+MEAN = json.load(open(os.path.join(HERE, 'ingredient_meanings.json'), encoding='utf-8'))
+@functools.lru_cache(None)
+def nw(s):
+    """Plain words: no accents, no capitals, singular."""
+    s = unicodedata.normalize('NFKD', re.sub('[¼½¾⅓⅔⅛⅜⅝⅞]', ' ', s.lower())).encode('ascii', 'ignore').decode().replace("'", '')
+    s = re.sub(r'(?<=\d)(?=[a-z])', ' ', s); out = []
+    for w in re.findall(r'[a-z]+|\d+', s):
+        for a, b in ((r'(?<=..)ies$', 'y'), (r'(?<=..)oes$', 'o'), (r'(ch|sh)es$', r'\1'), (r'(lea|loa|hal)ves$', r'\1f'), (r'(?<=[a-z]{2}[a-rt-z])s$', '')):
+            n = re.sub(a, b, w)
+            if n != w: w = n; break
+        out.append(w)
+    return tuple(out)
+SAME = {nw(k)[0]: {w for v in vs for w in nw(v)} for k, vs in MEAN['same_word'].items()}
+CALLED = {k: [' '.join(nw(v)) for v in vs] for k, vs in MEAN['also_called'].items()}
+ASSUMED = {k: set(nw(v)) for k, v in MEAN['assumed'].items()}
+def unjustified(ing, original):
+    """Words in the ingredient's name that nothing in the recipe's own line supports."""
+    o = nw(original); have = set(o); joined = ' ' + ' '.join(o) + ' '
+    if any(f' {p} ' in joined for p in CALLED.get(ing, [])): return []
+    return [w for w in nw(ing) if w not in have and not SAME.get(w, set()) & have and w not in ASSUMED.get(ing, ())]
+def explained(ing, original):
+    """Words of the original that the ingredient's name accounts for."""
+    o = nw(original); joined = ' ' + ' '.join(o) + ' '; out = set(nw(ing))
+    for w in nw(ing): out |= SAME.get(w, set())
+    for p in CALLED.get(ing, []):
+        if f' {p} ' in joined: out |= set(p.split())
+    return out
+
 # ---- worked examples
 def shown(rec):
     if rec['status'] == 'not_an_ingredient': return None
@@ -30,6 +59,12 @@ for label, line, want in cases:
     got = [x for x in map(shown, S.sort_line(line, rules)) if x]
     if got != want: bad.append(f'[{label}] {line!r}: got {got}, wanted {want}')
 report('Worked examples give the known right answer', bad, len(cases), 60)
+
+bad = []; weights = json.load(open(os.path.join(HERE, 'ingredient_weight_cases.json'), encoding='utf-8'))
+for line, want in weights:
+    g = S.sort_line(line, rules)[0].get('grams')
+    if g is None or abs(g - want) > .02 * want + .05: bad.append(f'{line!r}: weighed {g}, wanted {want}')
+report('Worked weights give the known right answer', bad, len(weights))
 
 # ---- mapping table
 names = rules.names; bad = [a for a, m in rules.mapping.items() if m['ingredient'] not in names]
@@ -89,27 +124,68 @@ if len(sys.argv) > 2:
     STOP = set('''a an and or of the to for with in from into your you my i if as at on it its is are be this that each plus extra about approx approximately
       around roughly some few little bit more use used using sub choice other any optional optionally serve serving serves servings taste garnish garnishing topping toppings top
       season seasoning needed desired half couple one two three four x so ish worth when such eg e g etc total whole piece pieces only size sized but'''.split())
-    unit_words = set(S.UNITS) | set(S.LOOSE_OF)
-    stem = lambda w: re.sub(r'(ies|es|s|ed|d|ing|y)$', '', w)
-    word = lambda s: re.findall(r"[a-zé%ñûç']+", re.sub(r'(?<=\d)(?:g|ml|kg|oz|cm|mm|l|lb)\b', ' ', S.clean(s).lower()))
-    alias_words = defaultdict(set)
-    for a, m in rules.mapping.items(): alias_words[m['ingredient']] |= {stem(w) for w in word(a)}
-    BRAND = {stem(w) for w in word("ttd free soul alpro eleat two chicks frank's sainsbury's organic nush flora leggosau ser yai")}
-    # The same meaning in the agreed wording. Anything not listed here has to appear in the result.
-    MEANS = {'juice': 'juiced', 'big': 'large', 'med': 'medium', 'flat': 'level', 'tosp': 'tbsp', 'pittec': 'pitted', 'alt': 'sweetener',
-             'veg': 'vegetable', 'gf': 'gluten-free', 'drizzling': 'drizzle', 'minced': 'mince', 'per': 'portion', 'than': 'less'}
-    lost_by_line = {}
+    # The result's own fields are the only evidence. (The sorter's note of the original wording, `phrase`, does not count:
+    # it repeats the line, so a wrong ingredient used to pass.)
+    DROPPED = {w for x in MEAN['may_be_dropped'] for w in nw(x)} | {w for x in STOP for w in nw(x)}
+    UNITLIKE = {w for u in list(S.UNITS) + list(S.LOOSE_OF) for w in nw(u)}
+    MEANS = {'juice': 'juiced', 'zest': 'zested', 'big': 'large', 'med': 'medium', 'flat': 'level', 'pittec': 'pitted', 'alt': 'sweetener', 'veg': 'vegetable',
+             'df': 'dairy', 'drizzling': 'drizzle', 'per': 'portion', 'than': 'less', 'minced': 'mince', 'precooked': 'cooked', 'cook': 'cooking', 'mix': 'mixed', 'coating': 'coat', 'dusting': 'dust', 'substitute': 'free', 'lowcarb': 'carb', 'tresh': 'fresh', 'canned': 'tinned', 'weight': 'dry', 'heaping': 'heaped', 'ish': 'about'}
+    bad = []; wrong = []
+    for k, v in got.items():
+        rs = [r for r in v if 'ingredient' in r]
+        if not rs: continue
+        o = src[k]; have = set()
+        for r in rs:
+            have |= set(nw(r['display_text'] + ' ' + held(r)[1]))
+            for i in [r['ingredient']] + [a['ingredient'] for a in r['alternatives'] if a['ingredient']]:
+                have |= explained(i, o) | {w for x in MEAN['may_be_dropped_with'].get(i, []) for w in nw(x)}
+                u = unjustified(i, o)
+                if u: wrong.append((o, i, 'not in the original: ' + ' '.join(u)))
+        lost = [w for w in nw(o) if not w.isdigit() and len(w) > 1 and w not in have and w not in DROPPED and w not in UNITLIKE and not (w in MEANS and MEANS[w] in have)
+                and not any(len(w) > 4 and h[:len(w) - 2] == w[:-2] and len(h) > 4 for h in have)]
+        if lost: bad.append((o, lost, [r['display_text'] for r in rs]))
+    once = lambda b: sorted({json.dumps(x, ensure_ascii=False): x for x in b}.values(), key=str)
+    report('Every ingredient is justified by the words of its own line', once(wrong), len(recs), 60)
+    report('Every meaningful word survives', once(bad), len(got), 200)
+
+    # ---- amounts stay with their units, read again here
+    UNIT = {'g': 'g', 'gram': 'g', 'grams': 'g', 'kg': 'kg', 'ml': 'ml', 'l': 'l', 'litre': 'l', 'litres': 'l', 'liter': 'l', 'oz': 'oz', 'ounce': 'oz', 'ounces': 'oz', 'lb': 'lb', 'lbs': 'lb', 'pound': 'lb', 'pounds': 'lb',
+            'tsp': 'tsp', 'tsps': 'tsp', 'teaspoon': 'tsp', 'teaspoons': 'tsp', 'tbsp': 'tbsp', 'tbsps': 'tbsp', 'tb': 'tbsp', 'tosp': 'tbsp', 'tbs': 'tbsp', 'tablespoon': 'tbsp', 'tablespoons': 'tbsp',
+            'cup': 'cup', 'cups': 'cup', 'clove': 'clove', 'cloves': 'clove', 'tin': 'tin', 'tins': 'tin', 'can': 'tin', 'cans': 'tin'}
+    NUM = r'(?:\d+\s*[¼½¾⅓⅔⅛⅜⅝⅞]|\d+\s+\d+\s*/\s*\d+|\d+\s*/\s*\d+|[¼½¾⅓⅔⅛⅜⅝⅞]|\d*\.?\d+)'
+    def pairs(s):
+        out = []
+        for m in re.finditer(rf'({NUM})(?:\s*(?:-|–|to)\s*({NUM}))?\s*(?:x\s*)?(?:(?:very\s+)?(?:heaped|heaping|level|flat|rounded|scant)\s+)?([a-z]+)\b', re.sub(r'(\d+) and (?=[¼½¾])', r'\1 ', S.clean(s).lower())):
+            if m[3] in UNIT: out += [(numbers(x)[0], UNIT[m[3]]) for x in m.groups()[:2] if x]
+        return out
+    VAGUE = {'handful': 'handful', 'pinch': 'pinch', 'dash': 'dash', 'splash': 'splash', 'drizzle': 'drizzle', 'dollop': 'dollop', 'squeeze': 'squeeze', 'bunch': 'bunch'}
+    bad = []; n = 0
     for k, v in got.items():
         rs = [r for r in v if 'ingredient' in r]
         if not rs: continue
         have = set()
         for r in rs:
-            have |= {stem(w) for w in word(r['display_text'] + ' ' + held(r)[1] + ' ' + (r.get('phrase') or ''))} 
-            for i in [r['ingredient']] + [a['ingredient'] for a in r['alternatives'] if a['ingredient']]: have |= alias_words[i] if r['decided_by'] == 'ai' else {stem(w) for w in word(i)}
-        lost = [w for w in word(src[k]) if w not in STOP and w not in unit_words and stem(w) not in have and stem(w) not in BRAND and len(w) > 1
-                and not (w in MEANS and MEANS[w] in ' '.join(r['display_text'] for r in rs))]
-        if lost: lost_by_line[src[k]] = (lost, [r['display_text'] for r in rs])
-    report('Every meaningful word survives', [(k, *v) for k, v in lost_by_line.items()], len(got), 200)
+            have |= {(q, r['unit']) for q in (r['qty'], r['qty_min'], r['qty_max'])} | {(q, u) for q, u in r['compound'] or []} | {(r['pack_qty'], r['pack_unit'])}
+            have |= {(a[f], a['unit']) for a in r['alt_measures'] for f in ('qty', 'min', 'max')} | {(a['qty'], a['unit']) for a in r['alternatives']}
+            have |= set(pairs(held(r)[1]))
+        words = ' '.join(r['display_text'] for r in rs).lower()
+        for q, u in pairs(src[k]):
+            n += 1
+            if u == 'clove' and any(r['ingredient'] == 'cloves' for r in rs): continue      # the spice
+            if not any(h is not None and hu == u and abs(h - q) <= .011 * max(1, q) for h, hu in have): bad.append((src[k], f'{q:g} {u}', [r['display_text'] for r in rs]))
+        bad += [(src[k], w, [r['display_text'] for r in rs]) for w in VAGUE if re.search(rf'\b{w}', src[k], re.I) and w not in words]
+    report('Every amount keeps its own unit', once(bad), n, 60)
+    bad = [(r['original_text'], r['qty']) for r in recs if r['qty_min'] is not None and abs(r['qty'] - (r['qty_min'] + r['qty_max']) / 2) > .6 * (r['unit'] == 'g') + .001]
+    report('Every range is counted at its midpoint', bad, sum(r['qty_min'] is not None for r in recs))
+
+    # ---- alternatives and states are in the right place
+    listed = set(MEAN['or_is_not_an_ingredient_choice'])
+    bad = [(src[k], [r['display_text'] for r in v if 'ingredient' in r]) for k, v in got.items() if re.search(r'\bor\b|\bsub\b|[a-z]\s*/\s*[a-z]', src[k], re.I)
+           and not any(r.get('alternatives') for r in v) and src[k] not in listed]
+    report('Every "or", "sub" or "/" is an alternative, or has been read and listed', once(bad), len(got), 100)
+    STATE = r'(?:pre-?)?(cooked|uncooked|dried|dry|raw|frozen)'
+    bad = [(r['original_text'], p) for r in recs for p in r['prep'] if re.fullmatch(STATE + r'(?: (?:and|weight)\b.*)?', p, re.I)]
+    report('Cooked, dried, raw and frozen are never filed as instructions', once(bad), len(recs))
 
     # Words that change what you would buy must never vanish into the ingredient unseen.
     KEY = 'ground smoked dried frozen tinned canned light dark low fat sodium sugar gluten vegan cooked raw toasted lean unsweetened unsalted'.split(); bad = []
@@ -125,8 +201,6 @@ if len(sys.argv) > 2:
     N = r'(?:\d+\s*)?[¼½¾⅓⅔⅛]|\d+\s*/\s*\d+|\d+(?:\.\d+)?'
     bad = [src[k] for k, v in got.items() if re.match(rf'\s*~?(?:{N})\s*[-–]\s*(?:{N})', src[k]) and not any(r.get('qty_min') for r in v)]
     report('Every range keeps both ends', sorted(set(bad)), len(got))
-    bad = [src[k] for k, v in got.items() if re.search(r'\(or |\bsub ', src[k], re.I) and not any(r.get('alternatives') for r in v)]
-    print(f'READ  Lines with "or" or "sub" in brackets and no alternative recorded: {len(set(bad))}'); [print('        ', x) for x in sorted(set(bad))]
 
     # ---- display
     bad = []
@@ -157,6 +231,58 @@ if len(sys.argv) > 2:
     report("Metric figures agree with a fresh conversion", sorted(set(bad)), n)
 
     print(f"READ  Recipes whose own metric figure is rounded (theirs is kept): {len(near)}"); [print('        ', x) for x in sorted(near)]
+
+    # ---- background weights, against figures from outside this project
+    fam = defaultdict(set)
+    for m in rules.mapping.values(): fam[m['ingredient']].add(m['family'])
+    report('Every row has the family its ingredient belongs to', [(r['original_text'], r['family']) for r in recs if r['family'] not in fam[r['ingredient']]], len(recs))
+    def metric(s): return [q * {'g': 1, 'kg': 1000, 'ml': 1, 'l': 1000}[u] for q, u in pairs(s) if u in ('g', 'kg', 'ml', 'l')]
+    bad = []; n = 0
+    for r in recs:
+        if r['grams_source'] != 'stated': continue
+        n += 1; m = metric(r['original_text'])
+        m += [(a + b) / 2 for a, b in zip(m, m[1:])]
+        if not any(.65 * x * c <= r['grams'] <= 1.5 * x * c and (r['unit'] not in ('g', 'kg') or abs(x - r['grams']) < .6) for x in m for c in {1, r['qty'] if r['unit'] not in S.METRIC and r['qty'] else 1}): bad.append((r['original_text'], r['grams']))
+    report('A weight called "stated" really is stated in the recipe', bad, n)
+    # Defaults Saffron approved in quantity-normalisation-plan.md, restated here so a slip in the sorter shows up.
+    EACH = {'handful': 30, 'splash': 15, 'pinch': .3, 'dash': .5, 'clove': 5}; bad = []; planned = set()
+    for i, r in enumerate(recs):
+        if r['grams_source'] != 'estimated' or r['alt_measures']: continue
+        size = {'small': .7, 'large': 1.4}.get(r['size'], 1); prep = ' '.join(r['prep']); want = None
+        if r['qty'] and r['unit'] in EACH: want = r['qty'] * EACH[r['unit']] * (size if r['unit'] != 'clove' else 1)
+        elif r['qty'] and r['unit'] is None and r['ingredient'] in ('lemon', 'lime') and prep in ('juiced', 'zested', 'zested and juiced'):
+            want = r['qty'] * size * {'lemon': (45, 6), 'lime': (30, 4)}[r['ingredient']][prep == 'zested'] if 'and' not in prep else r['qty'] * size * {'lemon': 51, 'lime': 34}[r['ingredient']]
+        elif r['qty'] is None and r['unit'] is None and r['ingredient'] in ('salt', 'black pepper'): want = {'salt': 1, 'black pepper': .5}[r['ingredient']]
+        elif r['qty'] is None and r['unit'] is None and r['family'] in ('herbs', 'seeds', 'onion') and (r['purpose'] in ('to garnish', 'to serve', 'to top') or r['optional']): want = 5
+        if want: planned.add(i)
+        if want and abs(r['grams'] - want) > .02 * want: bad.append((r['original_text'], r['grams'], f'agreed {want:g}'))
+    report('Vague amounts use the weights agreed in the plan', sorted(set(bad)), len(planned))
+    REF = {(x['ingredient'], x['measure']): float(x['grams']) for x in csv.DictReader(open(os.path.join(HERE, 'weight_reference.csv'), encoding='utf-8'))}
+    ML = {'tsp': 5, 'tbsp': 15, 'cup': 250}; bad = []; hit = set(); todo = 0; bounds = []; peers = defaultdict(list)
+    SIZE = {'heaped': 1.5, 'very heaped': 1.5, 'rounded': 1.5, 'scant': .85, 'small': .7, 'large': 1.4, 'extra large': 1.6}
+    for n, r in enumerate(recs):
+        if r['grams'] is None or r['grams_source'] == 'stated': continue
+        todo += 1; u = r['unit'] or 'piece'; state = ' '.join(r['state'] + r['prep'])
+        if r['compound'] or r['pack_qty'] or any(a['unit'] in ('g', 'kg', 'ml', 'l', 'oz', 'lb') for a in r['alt_measures']): continue
+        per = r['grams'] / (r['qty'] or 1); factor = 1 if r['ingredient'] == 'egg' else SIZE.get(r['size'], 1) if u not in ML or 'heaped' in (r['size'] or '') or r['size'] in ('rounded', 'scant') else 1
+        want = REF.get((r['ingredient'], u))
+        if want is None and u in ML: want = next((REF[r['ingredient'], o] * ML[u] / ML[o] for o in ('tbsp', 'tsp', 'cup') if (r['ingredient'], o) in REF), None)
+        if r['qty'] and want and not ('cooked' in state and 'rice' in r['ingredient']) and not (r['family'] in ('lemon', 'lime', 'orange', 'egg') and ('juice' in state or 'zest' in state)) and not (r['ingredient'] in ('mint', 'basil', 'Thai basil') and 'chopped' not in state):
+            hit.add(n)
+            if not .7 <= per / factor / want <= 1.3: bad.append((r['original_text'], f'{per / factor:.3g} g each, USDA {want:.3g} g'))
+        if r['qty'] and u in ML and not .03 <= per / factor / ML[u] <= 1.5: bounds.append((r['original_text'], r['grams']))
+        key = (r['ingredient'], u, r['size'], 'cooked' in state, 'juice' in state, 'zest' in state, 'drained' in state, r['qty'] is None and (r['purpose'], r['optional'], len(r['alt_measures'])), r['ingredient'] in ('mint', 'basil', 'Thai basil') and 'chopped' in state)
+        peers[key].append((n, per, r['original_text']))
+    report('Weights agree with USDA figures to within 30%', once(bad), len(hit), 60)
+    report('No spoon or cup weighs less than feathers or more than syrup', once(bounds), todo)
+    bad = []; paired = set()
+    for v in peers.values():
+        if len(v) < 2: continue
+        paired |= {n for n, _, _ in v}; mid = sorted(p for _, p, _ in v)[len(v) // 2]
+        bad += [(t, f'{p:.3g} g each, others {mid:.3g} g') for _, p, t in v if abs(p - mid) > .05 * mid]
+    report('The same ingredient and measure always weighs the same', once(bad), len(paired))
+    if os.environ.get('SHOW_UNCOMPARED'): print(*sorted({f"{r['display_text']} [{r['grams']:g}]" for n, r in enumerate(recs) if r['grams'] is not None and r['grams_source'] != 'stated' and n not in hit | paired | planned}), sep='\n')
+    print(f'READ  Converted or estimated weights: {todo}. Compared with USDA: {len(hit)}. With the plan\'s agreed weights: {len(planned - hit)}. Only with matching rows: {len(paired - hit - planned)}. With nothing: {todo - len(hit | paired | planned)}')
 
     # ---- plausibility
     LIMIT = {'salt': 40, 'pepper': 15, 'spice': 25, 'spice mix': 80, 'herbs': 100, 'garlic': 120, 'oil': 550, 'baking': 30, 'vanilla': 25, 'fruit': 1100}

@@ -1568,9 +1568,9 @@
  },
  "neutral oil, for frying, generous (~30g absorbed)": {
   "read_as": [
-   "neutral oil, for frying (generous amount, about 30g is absorbed)"
+   "~30g neutral oil, for frying (generous amount, 30g is what gets absorbed)"
   ],
-  "why": "note"
+  "why": "the recipe gives the weight that ends up in the food"
  },
  "optional: pickled jalapeños, diced avocado, fresh coriander": {
   "read_as": [
@@ -1624,9 +1624,9 @@
  },
  "1 tsp chilli powder (gochugaru or similar)": {
   "read_as": [
-   "1 tsp chilli powder (gochugaru / similar)"
+   "1 tsp gochugaru (or chilli powder)"
   ],
-  "why": "examples"
+  "why": "the recipe means gochugaru; ordinary chilli powder is the stand-in"
  },
  "2 cups cooked rice, cooled (jasmine rice)": {
   "read_as": [
@@ -1786,5 +1786,53 @@
    "yoghurt"
   ],
   "why": "stray \"g\" with no number; amount left blank (Saffron, 2027-01-01)"
+ },
+ "1 tin salmon fillets": {
+  "read_as": [
+   "1 tin tinned salmon (fillets)"
+  ],
+  "why": "salmon from a tin, not fresh salmon"
+ },
+ "Rice, soba or vermicelli noodles": {
+  "read_as": [
+   "rice noodles (or soba noodles or rice vermicelli noodles)"
+  ],
+  "why": "three kinds of noodle, not rice"
+ },
+ "1/2 tsp fennel powder (sub more garam masala)": {
+  "read_as": [
+   "1/2 tsp ground fennel (or garam masala)"
+  ],
+  "why": "garam masala is a stand-in"
+ },
+ "1 tbsp yoghurt (use dairy-free soya or coconut yoghurt)": {
+  "read_as": [
+   "1 tbsp dairy-free yoghurt (or soya yoghurt or coconut yoghurt)"
+  ],
+  "why": "the recipe asks for a dairy-free one"
+ },
+ "¾ cup raspberries, fresh or frozen": {
+  "read_as": [
+   "¾ cup raspberries, fresh (or frozen raspberries)"
+  ],
+  "why": "frozen raspberries are their own ingredient elsewhere"
+ },
+ "1 tin coconut milk (light or full fat)": {
+  "read_as": [
+   "1 tin coconut milk (full fat) (or light coconut milk)"
+  ],
+  "why": "light coconut milk is a different product"
+ },
+ "1 tin coconut milk (light or regular)": {
+  "read_as": [
+   "1 tin coconut milk (or light coconut milk)"
+  ],
+  "why": "light coconut milk is a different product"
+ },
+ "A handful (about 6) medjool dates, soaked in hot water": {
+  "read_as": [
+   "~6 medjool dates, soaked in hot water (about a handful)"
+  ],
+  "why": "the count is more exact than the handful"
  }
 }

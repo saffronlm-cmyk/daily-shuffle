@@ -4,6 +4,81 @@ Rolling log of Claude sessions on the Daily Shuffle project. Newest entry at the
 
 ---
 
+# Part A checks rebuilt, weights corrected, learning document written
+**Date:** 2027-01-01
+**Project:** Daily Shuffle — data model / Supabase move
+**Mode:** Rolling Log + GitHub Push
+**Status:** Part A complete on draft PR #90. Part B not started: it needs Saffron's go-ahead.
+
+---
+
+## Project Context
+Continues the entry below (same session). She said yes to closing the gaps before Part B, and asked
+for a document on how Part A was done, where it went wrong and how it was corrected.
+
+## Session Goal
+Make the checks catch the mistakes they missed, correct the background weights, reread the
+difficult lines, and write the document.
+
+## State Before This Session
+Every check passed, but planted mistakes showed they missed wrong ingredients, tsp/tbsp swaps,
+wrong weights and more.
+
+## What Was Done
+- Built `weight_reference.csv` from USDA SR28 (278 figures, 208 ingredients), taken as plain data
+  from the npm package `fda-nutrient-database`. Nothing from the package was installed or run.
+- Corrected 332 background weights, 75 by double or more. Tins are weighed drained, half a tin is
+  half, cooked rice has its own weight, and no-amount portions "to serve" are a person's portion
+  (`grams_per: "person"`).
+- Rebuilt `check_sorted_ingredients.py`: names must be justified by the recipe's own words, amounts
+  and units are read again separately, and weights are compared with USDA and the plan's defaults.
+- Read the remaining 447 difficult lines. The new checks still found faults in lines just read:
+  "Rice, soba or vermicelli noodles" filed as rice, zest lost from "1 lemon, juice and zest",
+  "cooked and cooled" rice weighed dry, and a stand-in for fennel buried in a note. All fixed.
+- Moved the planted-mistake test into `scripts/plant_mistakes.py`: 288 of 300 caught on fresh lines.
+- Wrote the learning document: https://claude.ai/artifact/X9HQXiGViZUTiiYPENZoFJ
+
+## Files & Artifacts
+| File | Description | Status | Path |
+|---|---|---|---|
+| sort_ingredients.py | Weight corrections, drained tins, portions | Modified | scripts/ |
+| check_sorted_ingredients.py | Rebuilt checks | Modified | scripts/ |
+| plant_mistakes.py | Measures what the checks catch | Created | scripts/ |
+| ingredient_meanings.json | Words that justify each ingredient, and reviewed exceptions | Created | scripts/ |
+| weight_reference.csv | USDA household weights | Created | scripts/ |
+| ingredient_cases.json, ingredient_weight_cases.json | 65 examples, 15 weights | Modified / Created | scripts/ |
+| ingredient-line-decisions.json | Lines found to be wrong, re-settled | Modified | root |
+| ingredient-profile.md, CLAUDE.md, scripts/README.md | Updated to match | Modified | root, scripts/ |
+
+## Decisions & Reasoning
+- **The checker's two files are never filled in from the sorter's output.** Otherwise it agrees with
+  itself, which was the original fault.
+- **30% tolerance against USDA.** Household measures vary by about that much between sources.
+- **`quantity-normalisation-plan.md` rules were kept.** The 5 g garnish default now applies only to
+  garnishes, which is how the plan words it.
+
+## Current State (end of session)
+All checks pass. 4,327 lines, 4,405 rows, 594 ingredients, all settled. No database writes, and no
+change to `index.html` or `sw.js`.
+
+## Next Steps
+1. Ask Saffron whether to start Part B, step 5: the backup button, then the cloud copy wins.
+2. Before step 6, take a fresh dump and rerun the sorter, the checks and `plant_mistakes.py`.
+
+## Open Questions / Blockers
+Her go-ahead for Part B.
+
+## Environment & Config Notes
+Branch `claude/happy-franklin-n0hp8f`, PR #90. No cache bump.
+
+## Notes & Gotchas
+- 960 weights are only checked against matching rows and 420 against nothing (read by eye). List the
+  latter with `SHOW_UNCOMPARED=1`.
+- If a check objects, read the line before adding an exception. Exceptions are where checks go blind.
+- Use a new `--seed` after changing a check.
+
+---
+
 # Part A questions answered; gaps found in the Part A checks
 **Date:** 2027-01-01
 **Project:** Daily Shuffle — data model / Supabase move

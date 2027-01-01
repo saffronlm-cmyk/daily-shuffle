@@ -1,0 +1,279 @@
+ingredient,measure,grams,usda_id,usda_food,usda_weight
+egg,piece,50.0,01123,"Egg, whole, raw, fresh",50 g per 1 large
+egg white,piece,33.0,01124,"Egg, white, raw, fresh",33 g per 1 large
+egg white,cup,256.78,01124,"Egg, white, raw, fresh",243 g per 1 cup
+egg yolk,piece,17.0,01125,"Egg, yolk, raw, fresh",17 g per 1 large
+garlic,tsp,2.8,11215,"Garlic, raw",2.8 g per 1 tsp
+garlic,cup,143.71,11215,"Garlic, raw",136 g per 1 cup
+ginger,tsp,2.0,11216,"Ginger root, raw",2.0 g per 1 tsp
+ginger,cup,101.44,11216,"Ginger root, raw","24 g per .25 cup, slices (1"" dia)"
+lemon zest,tsp,2.0,09156,"Lemon peel, raw",2.0 g per 1 tsp
+orange zest,tsp,2.0,09156,"Lemon peel, raw",2.0 g per 1 tsp
+lemon zest,tbsp,6.0,09156,"Lemon peel, raw",6.0 g per 1 tbsp
+orange zest,tbsp,6.0,09156,"Lemon peel, raw",6.0 g per 1 tbsp
+lemon juice,cup,257.83,09152,"Lemon juice, raw",244 g per 1 cup
+lime juice,cup,255.72,09160,"Lime juice, raw",242 g per 1 cup
+onion,cup,169.07,11282,"Onions, raw","160 g per 1 cup, chopped"
+red onion,cup,169.07,11282,"Onions, raw","160 g per 1 cup, chopped"
+spring onion,cup,105.67,11291,"Onions, spring or scallions (includes tops and bulb), raw","100 g per 1 cup, chopped"
+spring onion,tbsp,6.0,11291,"Onions, spring or scallions (includes tops and bulb), raw","6.0 g per 1 tbsp, chopped"
+carrot,cup,135.26,11124,"Carrots, raw","128 g per 1 cup, chopped"
+celery,cup,106.73,11143,"Celery, raw","101 g per 1 cup, chopped"
+cucumber,cup,109.9,11205,"Cucumber, with peel, raw","52 g per .5 cup, slices"
+Persian cucumber,cup,109.9,11205,"Cucumber, with peel, raw","52 g per .5 cup, slices"
+cucumber,piece,301.0,11205,"Cucumber, with peel, raw","301 g per 1 cucumber,  (8-1/4"")"
+cherry tomato,cup,157.45,11529,"Tomatoes, red, ripe, raw, year round average","149 g per 1 cup,  cherry tomatoes"
+bell pepper,cup,157.45,11821,"Peppers, sweet, red, raw","149 g per 1 cup, chopped"
+red pepper,cup,157.45,11821,"Peppers, sweet, red, raw","149 g per 1 cup, chopped"
+jalapeño,cup,95.1,11979,"Peppers, jalapeno, raw","90 g per 1 cup, sliced"
+jalapeño,piece,14.0,11979,"Peppers, jalapeno, raw",14.0 g per 1 pepper
+chilli,cup,158.5,11819,"Peppers, hot chili, red, raw","75 g per .5 cup, chopped or diced"
+pickled jalapeño,cup,158.5,11819,"Peppers, hot chili, red, raw","75 g per .5 cup, chopped or diced"
+pickled chilli,cup,158.5,11819,"Peppers, hot chili, red, raw","75 g per .5 cup, chopped or diced"
+broccoli,cup,96.16,11090,"Broccoli, raw","91 g per 1 cup, chopped"
+cabbage,cup,94.05,11109,"Cabbage, raw","89 g per 1 cup, chopped"
+red cabbage,cup,94.05,11109,"Cabbage, raw","89 g per 1 cup, chopped"
+coleslaw mix,cup,94.05,11109,"Cabbage, raw","89 g per 1 cup, chopped"
+white cabbage,piece,908.0,11750,"Cabbage, common (danish, domestic, and pointed types), stored, raw",908 g per 1 head
+red cabbage,piece,908.0,11750,"Cabbage, common (danish, domestic, and pointed types), stored, raw",908 g per 1 head
+iceberg lettuce,cup,76.08,11252,"Lettuce, iceberg (includes crisphead types), raw","72 g per 1 cup, shredded"
+lettuce,cup,49.66,11251,"Lettuce, cos or romaine, raw","47 g per 1 cup, shredded"
+spinach,cup,31.7,11457,"Spinach, raw",30 g per 1 cup
+baby spinach,cup,31.7,11457,"Spinach, raw",30 g per 1 cup
+butternut squash,cup,147.94,11485,"Squash, winter, butternut, raw","140 g per 1 cup, cubes"
+sweet potato,cup,140.54,11507,"Sweet potato, raw, unprepared","133 g per 1 cup, cubes"
+sweet potato,piece,130.0,11507,"Sweet potato, raw, unprepared","130 g per 1 sweetpotato,  5"" long"
+bean sprouts,cup,109.9,11043,"Mung beans, mature seeds, sprouted, raw",104 g per 1 cup
+coriander,cup,16.91,11165,"Coriander (cilantro) leaves, raw",4.0 g per .25 cup
+basil,tbsp,2.65,02044,"Basil, fresh","5.3 g per 2 tbsp, chopped"
+Thai basil,tbsp,2.65,02044,"Basil, fresh","5.3 g per 2 tbsp, chopped"
+mint,tbsp,5.7,02065,"Spearmint, fresh",11.4 g per 2 tbsp
+parsley,cup,63.4,11297,"Parsley, fresh","60 g per 1 cup, chopped"
+parsley,tbsp,3.8,11297,"Parsley, fresh",3.8 g per 1 tbsp
+dill,cup,9.4,02045,"Dill weed, fresh","8.9 g per 1 cup, sprigs"
+chives,tbsp,3.0,11156,"Chives, raw","3.0 g per 1 tbsp, chopped"
+chives,tsp,1.0,11156,"Chives, raw","1.0 g per 1 tsp, chopped"
+thyme,tsp,0.8,02049,"Thyme, fresh",0.8 g per 1 tsp
+avocado,piece,136.0,09038,"Avocados, raw, California","136 g per 1 fruit, without skin and seed"
+apple,cup,132.09,09003,"Apples, raw, with skin","125 g per 1 cup, quartered or chopped"
+blueberry,cup,156.39,09050,"Blueberries, raw",148 g per 1 cup
+frozen blueberries,cup,156.39,09050,"Blueberries, raw",148 g per 1 cup
+raspberry,cup,129.97,09302,"Raspberries, raw",123 g per 1 cup
+frozen raspberries,cup,129.97,09302,"Raspberries, raw",123 g per 1 cup
+strawberry,cup,160.62,09316,"Strawberries, raw","152 g per 1 cup,  halves"
+peach,piece,130.0,09236,"Peaches, yellow, raw","130 g per 1 small,  (2-1/2"" dia)"
+orange,piece,140.0,09202,"Oranges, raw, navels","140 g per 1 fruit,  (2-7/8"" dia)"
+medjool date,piece,24.0,09421,"Dates, medjool","24 g per 1 date, pitted"
+pomegranate seeds,cup,183.86,09286,"Pomegranates, raw","87 g per .5 cup, arils (seed/juice sacs)"
+dried cranberries,cup,169.07,09079,"Cranberries, dried, sweetened",40 g per .25 cup
+raisins,cup,153.22,09298,"Raisins, seedless","145 g per 1 cup,  (not packed)"
+olive,tbsp,8.4,09193,"Olives, ripe, canned (small-extra large)",8.4 g per 1 tbsp
+olive,piece,4.4,09193,"Olives, ripe, canned (small-extra large)",4.4 g per 1 large
+plain flour,cup,132.09,20081,"Wheat flour, white, all-purpose, enriched, bleached",125 g per 1 cup
+self-raising flour,cup,132.09,20081,"Wheat flour, white, all-purpose, enriched, bleached",125 g per 1 cup
+gluten-free plain flour,cup,132.09,20081,"Wheat flour, white, all-purpose, enriched, bleached",125 g per 1 cup
+wholemeal flour,cup,126.8,20080,"Wheat flour, whole-grain",120 g per 1 cup
+chickpea flour,cup,97.22,16157,Chickpea flour (besan),92 g per 1 cup
+oat flour,cup,109.9,20132,"Oat flour, partially debranned",104 g per 1 cup
+cornflour,cup,135.26,20027,Cornstarch,128 g per 1 cup
+arrowroot,cup,135.26,20003,Arrowroot flour,128 g per 1 cup
+buckwheat,cup,173.3,20009,"Buckwheat groats, roasted, dry",164 g per 1 cup
+oats,cup,84.54,08402,"Cereals, QUAKER, Quick Oats, Dry",40 g per .5 cup
+rice,cup,195.49,20044,"Rice, white, long-grain, regular, raw, enriched",185 g per 1 cup
+white rice,cup,195.49,20044,"Rice, white, long-grain, regular, raw, enriched",185 g per 1 cup
+jasmine rice,cup,195.49,20044,"Rice, white, long-grain, regular, raw, enriched",185 g per 1 cup
+brown rice,cup,195.49,20044,"Rice, white, long-grain, regular, raw, enriched",185 g per 1 cup
+quinoa,cup,179.64,20035,"Quinoa, uncooked",170 g per 1 cup
+sugar,tsp,4.2,19335,"Sugars, granulated",4.2 g per 1 tsp
+caster sugar,tsp,4.2,19335,"Sugars, granulated",4.2 g per 1 tsp
+demerara sugar,tsp,4.2,19335,"Sugars, granulated",4.2 g per 1 tsp
+brown sugar,cup,232.47,19334,"Sugars, brown","220 g per 1 cup,  packed"
+coconut sugar,cup,232.47,19334,"Sugars, brown","220 g per 1 cup,  packed"
+icing sugar,cup,126.8,19336,"Sugars, powdered","120 g per 1 cup, unsifted"
+maple syrup,tbsp,20.0,19353,"Syrups, maple",20 g per 1 tbsp
+sugar-free maple syrup,tbsp,20.0,19353,"Syrups, maple",20 g per 1 tbsp
+honey,cup,358.22,19296,Honey,339 g per 1 cup
+honey,tbsp,21.0,19296,Honey,21 g per 1 tbsp
+agave syrup,tsp,6.9,19912,"Sweetener, syrup, agave",6.9 g per 1 tsp
+cocoa powder,cup,90.88,19165,"Cocoa, dry powder, unsweetened",86 g per 1 cup
+dark cocoa powder,cup,90.88,19165,"Cocoa, dry powder, unsweetened",86 g per 1 cup
+cocoa powder,tbsp,5.4,19165,"Cocoa, dry powder, unsweetened",5.4 g per 1 tbsp
+dark cocoa powder,tbsp,5.4,19165,"Cocoa, dry powder, unsweetened",5.4 g per 1 tbsp
+baking powder,tsp,4.6,18369,"Leavening agents, baking powder, double-acting, sodium aluminum sulfate",4.6 g per 1 tsp
+bicarbonate of soda,tsp,4.6,18372,"Leavening agents, baking soda",4.6 g per 1 tsp
+salt,tsp,6.0,02047,"Salt, table",6.0 g per 1 tsp
+sea salt,tsp,6.0,02047,"Salt, table",6.0 g per 1 tsp
+salt,tbsp,18.0,02047,"Salt, table",18 g per 1 tbsp
+sea salt,tbsp,18.0,02047,"Salt, table",18 g per 1 tbsp
+black pepper,tsp,2.3,02030,"Spices, pepper, black","2.3 g per 1 tsp, ground"
+black pepper,tbsp,6.9,02030,"Spices, pepper, black","6.9 g per 1 tbsp, ground"
+white pepper,tsp,2.4,02032,"Spices, pepper, white","2.4 g per 1 tsp, ground"
+cayenne pepper,tsp,1.8,02031,"Spices, pepper, red or cayenne",1.8 g per 1 tsp
+chilli flakes,tsp,1.8,02031,"Spices, pepper, red or cayenne",1.8 g per 1 tsp
+cayenne pepper,tbsp,5.3,02031,"Spices, pepper, red or cayenne",5.3 g per 1 tbsp
+chilli flakes,tbsp,5.3,02031,"Spices, pepper, red or cayenne",5.3 g per 1 tbsp
+paprika,tsp,2.3,02028,"Spices, paprika",2.3 g per 1 tsp
+smoked paprika,tsp,2.3,02028,"Spices, paprika",2.3 g per 1 tsp
+paprika,tbsp,6.8,02028,"Spices, paprika",6.8 g per 1 tbsp
+smoked paprika,tbsp,6.8,02028,"Spices, paprika",6.8 g per 1 tbsp
+chilli powder,tsp,2.7,02009,"Spices, chili powder",2.7 g per 1 tsp
+chilli powder,tbsp,8.0,02009,"Spices, chili powder",8.0 g per 1 tbsp
+cinnamon,tsp,2.6,02010,"Spices, cinnamon, ground",2.6 g per 1 tsp
+cinnamon,tbsp,7.9,02010,"Spices, cinnamon, ground",7.9 g per 1 tbsp
+cumin,tsp,2.1,02014,"Spices, cumin seed","2.1 g per 1 tsp, whole"
+cumin seeds,tsp,2.1,02014,"Spices, cumin seed","2.1 g per 1 tsp, whole"
+cumin,tbsp,6.0,02014,"Spices, cumin seed","6.0 g per 1 tbsp, whole"
+cumin seeds,tbsp,6.0,02014,"Spices, cumin seed","6.0 g per 1 tbsp, whole"
+coriander seeds,tsp,1.8,02013,"Spices, coriander seed",1.8 g per 1 tsp
+ground coriander,tsp,1.8,02013,"Spices, coriander seed",1.8 g per 1 tsp
+coriander seeds,tbsp,5.0,02013,"Spices, coriander seed",5.0 g per 1 tbsp
+ground coriander,tbsp,5.0,02013,"Spices, coriander seed",5.0 g per 1 tbsp
+turmeric,tsp,3.0,02043,"Spices, turmeric, ground",3.0 g per 1 tsp
+turmeric,tbsp,9.4,02043,"Spices, turmeric, ground",9.4 g per 1 tbsp
+curry powder,tsp,2.0,02015,"Spices, curry powder",2.0 g per 1 tsp
+garam masala,tsp,2.0,02015,"Spices, curry powder",2.0 g per 1 tsp
+curry powder,tbsp,6.3,02015,"Spices, curry powder",6.3 g per 1 tbsp
+garam masala,tbsp,6.3,02015,"Spices, curry powder",6.3 g per 1 tbsp
+garlic powder,tsp,3.1,02020,"Spices, garlic powder",3.1 g per 1 tsp
+garlic powder,tbsp,9.7,02020,"Spices, garlic powder",9.7 g per 1 tbsp
+onion powder,tsp,2.4,02026,"Spices, onion powder",2.4 g per 1 tsp
+onion powder,tbsp,6.9,02026,"Spices, onion powder",6.9 g per 1 tbsp
+ground ginger,tsp,1.8,02021,"Spices, ginger, ground",1.8 g per 1 tsp
+nutmeg,tsp,2.2,02025,"Spices, nutmeg, ground",2.2 g per 1 tsp
+ground cloves,tsp,2.1,02011,"Spices, cloves, ground",2.1 g per 1 tsp
+cloves,tsp,2.1,02011,"Spices, cloves, ground",2.1 g per 1 tsp
+ground cardamom,tsp,2.0,02006,"Spices, cardamom","2.0 g per 1 tsp, ground"
+fennel seeds,tsp,2.0,02018,"Spices, fennel seed","2.0 g per 1 tsp, whole"
+ground fennel,tsp,2.0,02018,"Spices, fennel seed","2.0 g per 1 tsp, whole"
+dried oregano,tsp,1.0,02027,"Spices, oregano, dried","1.0 g per 1 tsp, leaves"
+dried thyme,tsp,1.0,02042,"Spices, thyme, dried","1.0 g per 1 tsp, leaves"
+dried thyme,tbsp,2.7,02042,"Spices, thyme, dried","2.7 g per 1 tbsp, leaves"
+dried basil,tsp,0.7,02003,"Spices, basil, dried","0.7 g per 1 tsp, leaves"
+dried basil,tbsp,2.1,02003,"Spices, basil, dried","2.1 g per 1 tbsp, leaves"
+dried parsley,tsp,0.5,02029,"Spices, parsley, dried",0.5 g per 1 tsp
+dried rosemary,tsp,1.2,02036,"Spices, rosemary, dried",1.2 g per 1 tsp
+dried rosemary,tbsp,3.3,02036,"Spices, rosemary, dried",3.3 g per 1 tbsp
+dried dill,tsp,1.0,02017,"Spices, dill weed, dried",1.0 g per 1 tsp
+vanilla extract,tsp,4.2,02050,Vanilla extract,4.2 g per 1 tsp
+vanilla extract,tbsp,13.0,02050,Vanilla extract,13.0 g per 1 tbsp
+olive oil,cup,228.24,04053,"Oil, olive, salad or cooking",216 g per 1 cup
+extra virgin olive oil,cup,228.24,04053,"Oil, olive, salad or cooking",216 g per 1 cup
+vegetable oil,cup,228.24,04053,"Oil, olive, salad or cooking",216 g per 1 cup
+avocado oil,cup,228.24,04053,"Oil, olive, salad or cooking",216 g per 1 cup
+olive oil,tbsp,13.5,04053,"Oil, olive, salad or cooking",13.5 g per 1 tablespoon
+extra virgin olive oil,tbsp,13.5,04053,"Oil, olive, salad or cooking",13.5 g per 1 tablespoon
+vegetable oil,tbsp,13.5,04053,"Oil, olive, salad or cooking",13.5 g per 1 tablespoon
+avocado oil,tbsp,13.5,04053,"Oil, olive, salad or cooking",13.5 g per 1 tablespoon
+sesame oil,tbsp,13.6,04058,"Oil, sesame, salad or cooking",13.6 g per 1 tablespoon
+sesame oil,cup,230.36,04058,"Oil, sesame, salad or cooking",218 g per 1 cup
+coconut oil,tbsp,13.6,04047,"Oil, coconut",13.6 g per 1 tbsp
+coconut oil,cup,230.36,04047,"Oil, coconut",218 g per 1 cup
+butter,tbsp,14.2,01145,"Butter, without salt",14.2 g per 1 tbsp
+unsalted butter,tbsp,14.2,01145,"Butter, without salt",14.2 g per 1 tbsp
+mayonnaise,tbsp,13.8,04025,"Salad dressing, mayonnaise, regular",13.8 g per 1 tbsp
+light mayonnaise,tbsp,13.8,04025,"Salad dressing, mayonnaise, regular",13.8 g per 1 tbsp
+mayonnaise,cup,232.47,04025,"Salad dressing, mayonnaise, regular",220 g per 1 cup
+light mayonnaise,cup,232.47,04025,"Salad dressing, mayonnaise, regular",220 g per 1 cup
+mustard,tsp,5.0,02046,"Mustard, prepared, yellow","5.0 g per 1 tsp,  or 1 packet"
+Dijon mustard,tsp,5.0,02046,"Mustard, prepared, yellow","5.0 g per 1 tsp,  or 1 packet"
+mustard,cup,263.12,02046,"Mustard, prepared, yellow",249 g per 1 cup
+Dijon mustard,cup,263.12,02046,"Mustard, prepared, yellow",249 g per 1 cup
+soy sauce,tbsp,16.0,16123,Soy sauce made from soy and wheat (shoyu),16 g per 1 tbsp
+light soy sauce,tbsp,16.0,16123,Soy sauce made from soy and wheat (shoyu),16 g per 1 tbsp
+dark soy sauce,tbsp,16.0,16123,Soy sauce made from soy and wheat (shoyu),16 g per 1 tbsp
+tamari,tbsp,16.0,16123,Soy sauce made from soy and wheat (shoyu),16 g per 1 tbsp
+soy sauce,tsp,5.3,16123,Soy sauce made from soy and wheat (shoyu),5.3 g per 1 tsp
+light soy sauce,tsp,5.3,16123,Soy sauce made from soy and wheat (shoyu),5.3 g per 1 tsp
+dark soy sauce,tsp,5.3,16123,Soy sauce made from soy and wheat (shoyu),5.3 g per 1 tsp
+tamari,tsp,5.3,16123,Soy sauce made from soy and wheat (shoyu),5.3 g per 1 tsp
+low-sodium soy sauce,tbsp,14.2,16424,"Soy sauce made from soy and wheat (shoyu), low sodium",14.2 g per 1 tbsp
+fish sauce,tbsp,18.0,06179,"Sauce, fish, ready-to-serve",18 g per 1 tbsp
+hoisin sauce,tbsp,16.0,06175,"Sauce, hoisin, ready-to-serve",16 g per 1 tbsp
+oyster sauce,tbsp,18.0,06176,"Sauce, oyster, ready-to-serve",18 g per 1 tbsp
+BBQ sauce,tbsp,17.0,06150,"Sauce, barbecue",17 g per 1 tbsp
+BBQ sauce,cup,302.21,06150,"Sauce, barbecue",143 g per .5 cup
+sriracha,tsp,6.5,06631,"Sauce, hot chile, sriracha",6.5 g per 1 tsp
+sugar-free ketchup,tbsp,17.0,11935,Catsup,17 g per 1 tbsp
+low-sugar ketchup,tbsp,17.0,11935,Catsup,17 g per 1 tbsp
+apple cider vinegar,tbsp,14.9,02048,"Vinegar, cider",14.9 g per 1 tbsp
+apple cider vinegar,cup,252.55,02048,"Vinegar, cider",239 g per 1 cup
+red wine vinegar,tbsp,14.9,02068,"Vinegar, red wine",14.9 g per 1 tbsp
+white wine vinegar,tbsp,14.9,02068,"Vinegar, red wine",14.9 g per 1 tbsp
+rice vinegar,tbsp,14.9,02068,"Vinegar, red wine",14.9 g per 1 tbsp
+red wine vinegar,cup,252.55,02068,"Vinegar, red wine",239 g per 1 cup
+white wine vinegar,cup,252.55,02068,"Vinegar, red wine",239 g per 1 cup
+rice vinegar,cup,252.55,02068,"Vinegar, red wine",239 g per 1 cup
+peanut butter,tbsp,16.0,16098,"Peanut butter, smooth style, with salt",32 g per 2 tbsp
+smooth peanut butter,tbsp,16.0,16098,"Peanut butter, smooth style, with salt",32 g per 2 tbsp
+crunchy peanut butter,tbsp,16.0,16098,"Peanut butter, smooth style, with salt",32 g per 2 tbsp
+peanut butter,cup,272.63,16098,"Peanut butter, smooth style, with salt",258 g per 1 cup
+smooth peanut butter,cup,272.63,16098,"Peanut butter, smooth style, with salt",258 g per 1 cup
+crunchy peanut butter,cup,272.63,16098,"Peanut butter, smooth style, with salt",258 g per 1 cup
+almond butter,tbsp,16.0,12195,"Nuts, almond butter, plain, without salt added",16 g per 1 tbsp
+almond butter,cup,264.17,12195,"Nuts, almond butter, plain, without salt added",250 g per 1 cup
+cashew butter,tbsp,16.0,12088,"Nuts, cashew butter, plain, without salt added",16 g per 1 tbsp
+tahini,tbsp,15.0,12166,"Seeds, sesame butter, tahini, from roasted and toasted kernels (most common type)",15.0 g per 1 tbsp
+miso paste,tbsp,17.0,16112,Miso,17 g per 1 tbsp
+white miso paste,tbsp,17.0,16112,Miso,17 g per 1 tbsp
+miso paste,cup,290.59,16112,Miso,275 g per 1 cup
+white miso paste,cup,290.59,16112,Miso,275 g per 1 cup
+tomato purée,cup,276.85,11546,"Tomato products, canned, paste, without salt added",262 g per 1 cup
+passata,cup,264.17,11547,"Tomato products, canned, puree, without salt added",250 g per 1 cup
+sour cream,cup,243.04,01056,"Cream, sour, cultured",230 g per 1 cup
+light sour cream,cup,243.04,01056,"Cream, sour, cultured",230 g per 1 cup
+sour cream,tbsp,12.0,01056,"Cream, sour, cultured",12.0 g per 1 tbsp
+light sour cream,tbsp,12.0,01056,"Cream, sour, cultured",12.0 g per 1 tbsp
+cream cheese,cup,245.15,01017,"Cheese, cream",232 g per 1 cup
+cream cheese,tbsp,14.5,01017,"Cheese, cream",14.5 g per 1 tbsp
+cottage cheese,cup,238.81,01015,"Cheese, cottage, lowfat, 2% milkfat","226 g per 1 cup,  (not packed)"
+ricotta,cup,259.95,01036,"Cheese, ricotta, whole milk",246 g per 1 cup
+Cheddar,cup,119.41,01168,"Cheese, low fat, cheddar or colby","113 g per 1 cup, shredded"
+Mexican cheese blend,cup,119.41,01168,"Cheese, low fat, cheddar or colby","113 g per 1 cup, shredded"
+Parmesan,cup,105.67,01032,"Cheese, parmesan, grated",100 g per 1 cup
+Parmesan,tbsp,5.0,01032,"Cheese, parmesan, grated",5.0 g per 1 tbsp
+feta,cup,158.5,01019,"Cheese, feta","150 g per 1 cup, crumbled"
+milk,cup,257.83,01077,"Milk, whole, 3.25% milkfat, with added vitamin D",244 g per 1 cup
+soya milk,cup,257.83,01077,"Milk, whole, 3.25% milkfat, with added vitamin D",244 g per 1 cup
+almond milk,cup,257.83,01077,"Milk, whole, 3.25% milkfat, with added vitamin D",244 g per 1 cup
+plant-based milk,cup,257.83,01077,"Milk, whole, 3.25% milkfat, with added vitamin D",244 g per 1 cup
+coconut milk,cup,238.81,12118,"Nuts, coconut milk, canned (liquid expressed from grated meat and water)",226 g per 1 cup
+light coconut milk,cup,238.81,12118,"Nuts, coconut milk, canned (liquid expressed from grated meat and water)",226 g per 1 cup
+coconut milk,tbsp,15.0,12118,"Nuts, coconut milk, canned (liquid expressed from grated meat and water)",15.0 g per 1 tbsp
+light coconut milk,tbsp,15.0,12118,"Nuts, coconut milk, canned (liquid expressed from grated meat and water)",15.0 g per 1 tbsp
+chicken stock,cup,263.12,06194,"Soup, chicken broth, ready-to-serve",249 g per 1 cup
+stock,cup,263.12,06194,"Soup, chicken broth, ready-to-serve",249 g per 1 cup
+bone broth,cup,263.12,06194,"Soup, chicken broth, ready-to-serve",249 g per 1 cup
+pecan,cup,115.18,12142,"Nuts, pecans","109 g per 1 cup, chopped"
+walnut,cup,123.63,12155,"Nuts, walnuts, english","117 g per 1 cup, chopped"
+hazelnut,cup,121.52,12120,"Nuts, hazelnuts or filberts","115 g per 1 cup, chopped"
+cashew,cup,144.77,12585,"Nuts, cashew nuts, dry roasted, with salt added","137 g per 1 cup, halves and whole"
+peanut,cup,154.28,16390,"Peanuts, all types, dry-roasted, without salt",146 g per 1 cup
+roasted peanuts,cup,154.28,16390,"Peanuts, all types, dry-roasted, without salt",146 g per 1 cup
+pumpkin seeds,cup,136.31,12014,"Seeds, pumpkin and squash seed kernels, dried",129 g per 1 cup
+flaxseeds,tbsp,10.3,12220,"Seeds, flaxseed","10.3 g per 1 tbsp, whole"
+flaxseeds,cup,177.52,12220,"Seeds, flaxseed","168 g per 1 cup, whole"
+hemp seeds,tbsp,10.0,12012,"Seeds, hemp seed, hulled",30 g per 3 tbsp
+sunflower seed butter,tbsp,16.0,12040,"Seeds, sunflower seed butter, without salt",16 g per 1 tbsp
+breadcrumbs,cup,114.12,18079,"Bread crumbs, dry, grated, plain",108 g per 1 cup
+chocolate chips,cup,179.64,19701,"Candies, semisweet chocolate, made with butter","170 g per 1 cup, chips (6 oz package)"
+dark chocolate chips,cup,179.64,19701,"Candies, semisweet chocolate, made with butter","170 g per 1 cup, chips (6 oz package)"
+dairy-free chocolate chips,cup,179.64,19701,"Candies, semisweet chocolate, made with butter","170 g per 1 cup, chips (6 oz package)"
+black beans,cup,181.75,16015,"Beans, black, mature seeds, cooked, boiled, without salt",172 g per 1 cup
+sweetcorn,cup,143.71,11178,"Corn, sweet, yellow, frozen, kernels cut off cob, unprepared",136 g per 1 cup
+peas,cup,141.6,11312,"Peas, green, frozen, unprepared",134 g per 1 cup
+frozen peas,cup,141.6,11312,"Peas, green, frozen, unprepared",134 g per 1 cup
+edamame,cup,163.79,11212,"Edamame, frozen, prepared",155 g per 1 cup
+frozen edamame,cup,163.79,11212,"Edamame, frozen, prepared",155 g per 1 cup
+pumpkin purée,cup,258.89,11424,"Pumpkin, canned, without salt",245 g per 1 cup
+butternut squash purée,cup,258.89,11424,"Pumpkin, canned, without salt",245 g per 1 cup
+apple sauce,cup,257.83,09401,"Applesauce, canned, unsweetened, with added ascorbic acid",244 g per 1 cup
+kimchi,cup,158.5,11118,"Cabbage, kimchi",150 g per 1 cup
+horseradish,tsp,5.0,02055,"Horseradish, prepared",5.0 g per 1 tsp
+gelatine,tbsp,7.0,19177,"Gelatins, dry powder, unsweetened","7.0 g per 1 envelope,  (1 tbsp)"
+instant coffee,tsp,1.0,14214,"Beverages, coffee, instant, regular, powder",1.0 g per 1 tsp
+corn tortilla,piece,26.0,18449,"Tortillas, ready-to-bake or -fry, corn, without added salt","26 g per 1 tortilla,  medium (approx 6"" dia)"
+tortilla,piece,48.0,18364,"Tortillas, ready-to-bake or -fry, flour, refrigerated",48 g per 1 tortilla
+rice cake,piece,9.0,19416,"Snacks, rice cakes, brown rice, rye",9.0 g per 1 cake
+pitta,piece,60.0,18041,"Bread, pita, white, enriched","60 g per 1 pita,  large (6-1/2"" dia)"
+wholemeal pitta,piece,60.0,18041,"Bread, pita, white, enriched","60 g per 1 pita,  large (6-1/2"" dia)"
+sun-dried tomato,piece,3.0,11956,"Tomatoes, sun-dried, packed in oil, drained",3.0 g per 1 piece
