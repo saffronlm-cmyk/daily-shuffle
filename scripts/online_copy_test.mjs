@@ -30,7 +30,7 @@ const APP = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 const COLUMNS = new Set(['id', 'name', 'meal_type', 'protein_source', 'cuisine', 'serves', 'batch_friendly', 'tags', 'notes', 'ingredient_sections', 'method_steps', 'creator_handle', 'creator_name', 'calories', 'protein_g', 'carbs_g', 'fat_g', 'cost_tier', 'prep_cook_time', 'craving_tags', 'subtitle', 'import_status', 'review_flags', 'is_hidden', 'created_at', 'updated_at', 'fibre_g', 'sugar_g', 'gi_estimate', 'meal_types', 'carb_type', 'tips', 'storage']);
 const uuid = n => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 const clone = x => JSON.parse(JSON.stringify(x));
-const LINES = ['2 avocados', '200g flour, sifted', '1 ½ cups milk of choice', 'Salt and pepper, to taste', '3–4 tbsp soy sauce (light)', { qty: 1, unit: 'tbsp', name: 'honey', note: null }];
+const LINES = [{ qty: 2, unit: 'each', name: 'eggs', note: null }, '2 avocados', '200g flour, sifted', '1 ½ cups milk of choice', 'Salt and pepper, to taste', '3–4 tbsp soy sauce (light)', { qty: 1, unit: 'tbsp', name: 'honey', note: null }];
 const recipe = (n, over = {}) => ({
   id: uuid(n), name: `Recipe ${n}`, meal_type: 'dinner', meal_types: ['dinner'], protein_source: 'chicken', cuisine: 'british', serves: 2,
   tags: null, notes: null, ingredient_sections: [{ section_title: null, ingredients: clone(LINES) }, { section_title: 'For the sauce', ingredients: ['1 lime, juiced'] }],
@@ -43,6 +43,13 @@ async function answer(db, route) {
   const req = route.request(), url = new URL(req.url()), method = req.method();
   const reply = (status, json) => route.fulfill({ status, json, headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*', 'Access-Control-Allow-Methods': '*' } });
   if (method === 'OPTIONS') return reply(200, {});
+  if (url.pathname.endsWith('/rpc/set_recipe_deleted')) { // the database function of the same name
+    if (db.mode === 'offline') return route.abort();
+    if (db.mode === 'refuses-saves') return reply(500, { message: 'no' });
+    const { recipe_id, deleted } = req.postDataJSON(), row = db.rows.find(r => r.id === recipe_id);
+    if (row?.import_status === (deleted ? 'ready' : 'deleted')) row.import_status = deleted ? 'deleted' : 'ready';
+    return reply(200, row ? row.import_status : null);
+  }
   if (!url.pathname.endsWith('/rest/v1/recipes')) return reply(200, []);
   const stale = await db.before?.(method, url); // rows as they were when this request began
   if (db.mode === 'offline') return route.abort();
@@ -85,7 +92,7 @@ const oldCopy = (row, over = {}) => ({
   name: row.name, description: row.subtitle, mealTypes: row.meal_types, proteinSource: row.protein_source, cuisine: row.cuisine, cravings: [], carbType: row.carb_type,
   servings: row.serves, prepTime: row.prep_cook_time, costTier: row.cost_tier, source: '@cook', instagramUrl: 'https://www.instagram.com/cook', notes: '',
   // Split up the way the app did it at the time: some lines never split at all.
-  ingredients: [{ qty: 2, unit: null, name: 'avocados', note: null }, { qty: null, unit: null, name: '200g flour, sifted', note: null }, { qty: 1.5, unit: 'cups', name: 'milk of choice', note: null },
+  ingredients: [{ qty: 2, unit: null, name: 'eggs', note: null }, { qty: 2, unit: null, name: 'avocados', note: null }, { qty: null, unit: null, name: '200g flour, sifted', note: null }, { qty: 1.5, unit: 'cups', name: 'milk of choice', note: null },
     { qty: null, unit: 'g', name: 'Salt and pepper, to taste', note: null }, { qty: 3.5, unit: 'tbsp', name: 'soy sauce', note: 'light' }, { qty: 1, unit: 'tbsp', name: 'honey', note: null },
     { group: 'For the sauce', qty: 1, unit: null, name: 'lime, juiced', note: null }],
   method: ['Chop', 'Cook'], ...over,
@@ -140,7 +147,7 @@ async function checksFor(version, log) {
       await save(p);
       const after = db.rows[0].ingredient_sections;
       check('changing one ingredient line keeps every other line exactly as written',
-        JSON.stringify([...after[0].ingredients.slice(0, 5), ...after[1].ingredients]) === JSON.stringify([...LINES.slice(0, 5), '1 lime, juiced']) && after[0].ingredients[5].qty === 2 && after[0].section_title === null, JSON.stringify(after));
+        JSON.stringify([...after[0].ingredients.slice(0, 6), ...after[1].ingredients]) === JSON.stringify([...LINES.slice(0, 6), '1 lime, juiced']) && after[0].ingredients[6].qty === 2 && after[0].section_title === null, JSON.stringify(after));
 
       await p.evaluate(() => { document.getElementById('edit-tips').value = 'Rest it'; document.getElementById('edit-storage').value = '3 days'; });
       await save(p);
@@ -205,17 +212,17 @@ async function checksFor(version, log) {
     },
 
     async 'old copies on the device'() {
-      const db = database(...[1, 2, 3, 4, 5].map(n => recipe(n)));
-      db.rows[2].ingredient_sections = [{ section_title: null, ingredients: [...LINES.slice(1), '3 figs'] }];
+      const db = database(...[1, 2, 3, 4, 5, 6].map(n => recipe(n)));
+      db.rows[2].ingredient_sections = [{ section_title: null, ingredients: [...LINES.filter(l => l !== '2 avocados'), '3 figs'] }];
       const before = JSON.stringify(db.rows);
       const stored = { ds_overrides: {
         [uuid(1)]: oldCopy(recipe(1)), [uuid(2)]: oldCopy(recipe(2), { name: 'My better name', notes: 'phone note' }), [uuid(3)]: oldCopy(recipe(3)),
-        [uuid(4)]: oldCopy(recipe(4), { tips: 'Only ever here' }), [uuid(5)]: oldCopy(recipe(5), { name: 'Phone five' }),
-      }, ds_recipe_cache_at: new Date().toISOString(), ds_recipe_cache: [] };
+        [uuid(4)]: oldCopy(recipe(4), { tips: 'Only ever here' }), [uuid(5)]: oldCopy(recipe(5), { name: 'Phone five' }), [uuid(6)]: oldCopy(recipe(6), { name: 'Deleted here' }),
+      }, ds_recipe_cache_at: new Date().toISOString(), ds_recipe_cache: [], ds_hidden_recipes: [uuid(6)] };
       const p = await device(db, stored);
       const picks = await store(p, 'ds_recipe_choices');
       check('an identical old copy is cleared without asking, however its lines were split', !(uuid(1) in picks), JSON.stringify(picks[uuid(1)]));
-      check('old copies that differ are listed, and only those', Object.keys(picks).sort().join() === [2, 3, 5].map(uuid).join(), Object.keys(picks).join());
+      check('old copies that differ are listed, and only those', Object.keys(picks).sort().join() === [2, 3, 5, 6].map(uuid).join(), Object.keys(picks).join());
       check('only the fields that differ are listed', Object.keys(picks[uuid(2)] || {}).sort().join() === 'name,notes', JSON.stringify(picks[uuid(2)]));
       check('the online version is shown meanwhile', (await shown(p, 2)).name === 'Recipe 2' && (await shown(p, 3)).lines.includes('3 figs'));
       check('tips that only existed here go online', db.rows[3].tips === 'Only ever here');
@@ -224,9 +231,11 @@ async function checksFor(version, log) {
       await p.evaluate(() => syncRecipesNow()); await settle(p);
       check('"Check recipes now" doesn’t send undecided copies either', db.rows[1].name === 'Recipe 2' && db.rows[4].name === 'Recipe 5');
       await p.reopen();
-      check('undecided copies are still there after reopening', Object.keys(await store(p, 'ds_recipe_choices')).length === 3);
+      check('undecided copies are still there after reopening', Object.keys(await store(p, 'ds_recipe_choices')).length === 4);
       const list = await p.evaluate(() => { openRecipeReview(); return document.querySelector('.review-item[data-id$="3"]').textContent; });
       check('the list shows which ingredient lines differ', list.includes('3 figs') && list.includes('avocados') && !list.includes('honey'), list);
+      check('a recipe deleted here isn’t asked about', !await p.evaluate(() => recipesToChoose().some(x => x.changes.name === 'Deleted here')));
+      await p.evaluate(() => deleteHiddenOnline()); await settle(p);
       await choose(p, 2, 'device');
       check('keeping this device’s copy sends just those fields', db.rows[1].name === 'My better name' && db.rows[1].notes === 'phone note' && JSON.stringify(db.rows[1].ingredient_sections) === JSON.stringify(recipe(2).ingredient_sections));
       await p.evaluate(() => keepAllOnline()); await settle(p);
@@ -273,9 +282,43 @@ async function checksFor(version, log) {
       big.rows = []; await refresh(b); big.rows = all;
       check('an empty reply removes nothing either', (await names(b)).length === 10);
 
-      const d = await device(database(recipe(1)));
-      await d.evaluate(id => deleteRecipe(id), uuid(1)); await settle(d);
-      check('Delete in the app admits when the online copy wasn’t deleted', (await d.textContent('#toast')).includes('not deleted online'));
+    },
+
+    async 'deleting in the app'() {
+      const db = database(...[1, 2, 3, 4].map(n => recipe(n))), p = await device(db), other = await device(db);
+      const del = async (page, n) => { await page.evaluate(id => { openModal(id); return deleteRecipe(id); }, uuid(n)); await settle(page); };
+      await p.evaluate(() => { generatePlan(); });
+      await del(p, 1);
+      check('Delete in the app deletes the online recipe, and keeps the row', db.rows[0].import_status === 'deleted' && db.rows.length === 4 && (await p.textContent('#toast')).includes('deleted ✓'));
+      await p.reopen(); await refresh(p);
+      check('...it stays gone here, with nothing left to sort out', !(await names(p)).includes('Recipe 1') && !await banner(p), await banner(p));
+      await refresh(other);
+      check('...and goes from the other device, which says so', !(await names(other)).includes('Recipe 1') && (await banner(other)).includes('no longer online'));
+      await p.evaluate(() => { openSettings(); document.querySelector('#deletedList button').click(); }); await settle(p); await settle(p);
+      check('"Put back" in Settings restores it, here and online', db.rows[0].import_status === 'ready' && (await names(p)).includes('Recipe 1') && JSON.stringify(db.rows[0].ingredient_sections) === JSON.stringify(recipe(1).ingredient_sections));
+
+      await del(p, 2); await refresh(other);
+      await other.evaluate(id => addBackRemoved(id), uuid(2)); await settle(other);
+      check('"Add back" on the other device restores the same recipe, not a second one', db.rows.length === 4 && db.rows[1].import_status === 'ready' && (await names(other)).includes('Recipe 2') && !Object.keys(await store(other, 'ds_recipe_choices')).length);
+
+      for (const mode of ['offline', 'refuses-saves']) {
+        db.mode = mode;
+        await del(p, 3);
+        check(`delete with saving ${mode}: hidden here, and says it isn’t done online`, db.rows[2].import_status === 'ready' && (await p.textContent('#toast')).includes('not deleted online yet') && (await banner(p)).includes('waiting to be deleted'));
+        db.mode = 'ok';
+        await p.reopen();
+        check(`delete with saving ${mode}: done by itself later`, db.rows[2].import_status === 'deleted' && !await banner(p));
+        await p.evaluate(id => putBackRecipe(id), uuid(3)); await settle(p);
+      }
+      db.mode = 'offline'; await editName(p, 4, 'Edited, then deleted'); db.mode = 'ok'; await del(p, 4);
+      check('an edit waiting on a deleted recipe is saved first, so putting it back includes it', db.rows[3].name === 'Edited, then deleted' && db.rows[3].import_status === 'deleted', db.rows[3].name);
+      check('no errors while deleting, even for recipes in the current plan', !p.errors.length && !other.errors.length, p.errors.concat(other.errors).join(' | '));
+
+      const old = database(recipe(1), recipe(2), recipe(3)), q = await device(old, { ds_hidden_recipes: [uuid(1), uuid(2)] });
+      check('recipes an older version only hid: named, and not deleted without asking', (await banner(q)).includes('2 recipes you deleted here are still online') && old.rows.every(r => r.import_status === 'ready'));
+      await q.evaluate(id => putBackRecipe(id), uuid(1)); await settle(q);
+      await q.evaluate(() => deleteHiddenOnline()); await settle(q);
+      check('...and each can be put back or deleted online', old.rows.map(r => r.import_status).join() === 'ready,deleted,ready' && !await banner(q));
     },
 
     async 'recipes only on this device'() {
@@ -330,7 +373,7 @@ async function checksFor(version, log) {
       const r = await p.evaluate(id => {
         const agg = Object.values(_groceryAggregate([{ dinner: getRecipeById(id) }])).find(x => /avocado/i.test(x.displayName));
         openModal(id); openTagEditor(id);
-        return { unit: agg.unit, qty: agg.qty, editor: _editorIngredients[0].unit, select: document.querySelector('#editor-ingredients-list select').value };
+        return { unit: agg.unit, qty: agg.qty, editor: _editorIngredients[1].unit, select: document.querySelectorAll('#editor-ingredients-list select')[1].value };
       }, uuid(1));
       check('"2 avocados" is two avocados on the grocery list, not 2 g', r.unit === 'each' && r.qty === 2, JSON.stringify(r));
       check('opening the editor doesn’t turn it into grams', r.editor === '' && r.select === '');
@@ -383,7 +426,12 @@ const PLANTS = [
   ['blank units become grams in the editor', "unit: ing.unit || '', name: ing.name || ''", "unit: ing.unit || 'g', name: ing.name || ''"],
   ['grocery counts as grams', "x:'each', '':'each' }", "x:'each', '':'g' }"],
   ['cleared text online still shows here', "tips: row.tips || '',", 'tips: row.tips || undefined,', ['Object.assign(fd, fullDataFromRow(row));', 'for (const [k, v] of Object.entries(fullDataFromRow(row))) if (v) fd[k] = v;']],
-  ['failed delete hidden', "showToast('⚠ Hidden on this device, but not deleted online');", ''],
+  ['failed delete hidden', "ok ? 'Recipe deleted ✓' : '⚠ Hidden here, but not deleted online yet. The app will try again later'", "'Recipe deleted ✓'"],
+  ['a failed delete counts as done', "if (!res.ok) throw new Error(`HTTP ${res.status}`);\n  return res.json();", "return res.ok ? res.json() : 'deleted';"],
+  ['deletes never retried', 'for (const id of waitingDeletes()) await sendDelete(id);', ''],
+  ['an edit lost when its recipe is deleted', 'await _sendEdit(id); // so', '{} // so'],
+  ['add back makes a second copy', 'if (status !== null) {\n    if (status', 'if (false) {\n    if (status'],
+  ['old hidden recipes not mentioned', 'if (hidden) say.push', 'if (false) say.push'],
 ];
 
 const started = Date.now();
@@ -394,7 +442,7 @@ let missed = 0;
 if (process.argv.includes('--plant')) {
   console.log('\nplanted faults:');
   const queue = [...PLANTS];
-  await Promise.all([1, 2].map(async () => {
+  await Promise.all([1, 2, 3].map(async () => {
     for (let plant; (plant = queue.shift());) {
       const [name, from, to, also] = plant;
       let html = APP, planted = true;

@@ -67,6 +67,7 @@ function deviceData() {
     ds_current_plan: j({ days: [{ day: 'Mon', dateISO: '2027-01-04T00:00:00.000Z', slots: { dinner: slot(uuid(2)) } }] }),
     ds_recipe_edits: j({ [uuid(7)]: { base: { name: 'Recipe 7' }, changes: { name: 'Waiting to go online' } } }),
     ds_recipe_choices: j({ [uuid(8)]: { notes: 'older note' } }), ds_removed_recipes: j({ [uuid(900)]: { name: 'Gone', recipe: {}, full: {} } }),
+    ds_deleted_recipes: j({ [uuid(901)]: { name: 'Deleted here', online: true } }),
     ds_last_sync: '2026-04-27T07:07:09.813Z', ds_trk_targets: j({ kcal: 1750 }),
     ds_trk_staples: j([{ id: 's1', name: 'Oats' }]), ds_trk_saved_meals: j([{ id: 'm1', name: 'Usual breakfast' }]), ...days,
     // left behind by tabs that now live in legacy/, and a key from a future version

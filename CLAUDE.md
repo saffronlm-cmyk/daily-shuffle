@@ -187,8 +187,10 @@ Single user (Saffron), no auth, deployed as static files.
     any a restored backup brings back, are moved by `compareOldCopies()` to `ds_recipe_choices`,
     where she chooses. A uuid that is missing online means deleted, never "custom": it goes to
     `ds_removed_recipes` and is never uploaded by itself.
-  - **The app's Delete button can't delete online** (row security refuses it), so it only hides
-    the recipe on that device, and says so.
+  - **Delete goes through the database function `set_recipe_deleted(recipe_id, deleted)`**, as row
+    security refuses a plain PATCH. It only switches `ready` and `deleted`, so the row is always
+    kept. `ds_deleted_recipes` lists what was deleted on this device (Settings → Deleted Recipes
+    puts it back); `ds_hidden_recipes` hides a recipe until its delete is confirmed online.
 - **Bundled Supabase project** (`jsxcctrskkkxgdxfaduo`, hardcoded as
   `RECIPE_LIB_URL`/`RECIPE_LIB_KEY` in `index.html`): backs the recipe library **and** the
   Tracker (`recipes`, `staple_products` (~179 rows — 167 after the USDA expansion, plus

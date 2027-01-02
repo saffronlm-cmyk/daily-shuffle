@@ -973,9 +973,8 @@
       </div>
       <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border)">
         <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--text3);margin-bottom:6px">Deleted Recipes</div>
-        <p style="font-size:12px;color:var(--text2);margin-bottom:10px;line-height:1.5">Built-in recipes that you delete are hidden, not permanently removed. Restore them here.</p>
-        <button class="btn-library" onclick="restoreHiddenRecipes()">Restore hidden recipes</button>
-        <span id="restoreNotice" style="font-size:12px;color:var(--green);margin-left:10px;display:none">✓ Restored</span>
+        <p style="font-size:12px;color:var(--text2);margin-bottom:10px;line-height:1.5">Recipes you deleted on <em>this device</em>. Your online library keeps a copy, so you can put them back.</p>
+        <div id="deletedList"></div>
       </div>
       <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border)">
         <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--text3);margin-bottom:6px">Price Book</div>
@@ -1641,6 +1640,8 @@ function loadCachedRecipes() {
 //   ds_recipe_choices  copies from before 2027-01 that differ from online: {id: changes}.
 //                      Shown in the "choose" list, never applied by themselves.
 //   ds_removed_recipes copies of recipes no longer online: {id: {name, recipe, full}}.
+//   ds_deleted_recipes recipes deleted here: {id: {name, online}}. `online` is false
+//                      until the database confirms it; ds_hidden_recipes hides it meanwhile.
 // Checked by scripts/online_copy_test.mjs.
 function readStore(key, fallback) {
   try { return JSON.parse(localStorage.getItem(key)) || fallback; } catch(e) { return fallback; }
@@ -1648,6 +1649,7 @@ function readStore(key, fallback) {
 let recipeEdits    = readStore('ds_recipe_edits', {});
 let recipeChoices  = readStore('ds_recipe_choices', {});
 let removedRecipes = readStore('ds_removed_recipes', {});
+let deletedRecipes = readStore('ds_deleted_recipes', {});
 const cloudCopies = new Map(); // id → recipeSnapshot() of the last online copy seen
 const _promotedIds = {};       // local id → online id, for pages open during an upload
 let _onlineWrites = 0;         // lets refreshLibrary() spot a save that overtook it
@@ -1657,6 +1659,7 @@ function saveRecipeStores() {
     localStorage.setItem('ds_recipe_edits', JSON.stringify(recipeEdits));
     localStorage.setItem('ds_recipe_choices', JSON.stringify(recipeChoices));
     localStorage.setItem('ds_removed_recipes', JSON.stringify(removedRecipes));
+    localStorage.setItem('ds_deleted_recipes', JSON.stringify(deletedRecipes));
     return true;
   } catch(e) {
     showToast('⚠ This device is full, so your change may be lost if you close the app');
@@ -1684,7 +1687,8 @@ function ingredientLineText(ing) {
   const noQty = ing.qty == null || ing.qty === '';
   // The editor used to put "g" on every line without a unit; with no amount
   // either ("g salt") it can only be that.
-  const unit = noQty && ing.unit === 'g' ? null : ing.unit;
+  // And "4 each sweet potatoes" is just 4 sweet potatoes.
+  const unit = (noQty && ing.unit === 'g') || ing.unit === 'each' ? null : ing.unit;
   return [noQty ? null : ing.qty, unit, ing.name, ing.note ? `(${ing.note})` : null].filter(Boolean).join(' ');
 }
 // The same line however it was split up: "200g flour" = {qty:200, unit:'g', name:'flour'}.
@@ -1880,8 +1884,101 @@ async function _sendEdit(id) {
   return 'saved';
 }
 
+const waitingDeletes = () => Object.keys(deletedRecipes).filter(id => !deletedRecipes[id].online);
+
 async function sendWaitingEdits() {
   for (const id of Object.keys(recipeEdits)) if (!recipeEdits[id]?.conflict) await sendEdit(id);
+  for (const id of waitingDeletes()) await sendDelete(id);
+}
+
+// Row security refuses a plain PATCH to import_status, so a database function does
+// it. It can only switch ready ↔ deleted, and the row is kept. Returns the status
+// the recipe ends up with, or null if there is no such recipe.
+async function setDeletedOnline(id, deleted) {
+  const res = await fetch(`${RECIPE_LIB_URL}/rest/v1/rpc/set_recipe_deleted`, {
+    method: 'POST', headers: RECIPE_LIB_HEADERS,
+    body: JSON.stringify({ recipe_id: id, deleted }),
+    signal: AbortSignal.timeout?.(20000),
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json();
+}
+
+// Shares the queue with sendEdit(), so a delete can't cross a save. True once it is deleted online.
+function sendDelete(id) {
+  const run = _sendChain.then(async () => {
+    if (!deletedRecipes[id]) return false; // put back while this was waiting
+    if (recipeEdits[id] && !recipeEdits[id].conflict) await _sendEdit(id); // so putting it back includes the edit
+    const status = await setDeletedOnline(id, true);
+    if (status !== 'deleted' && status !== null) throw new Error(`still ${status}`);
+    deletedRecipes[id].online = true;
+    delete recipeEdits[id];
+    delete recipeChoices[id];
+    delete removedRecipes[id];
+    forgetRecipe(id);
+    saveRecipeStores();
+    hiddenRecipes.delete(id);
+    saveHiddenRecipes();
+    if (typeof _trkRecipeCache !== 'undefined') _trkRecipeCache = null;
+    return true;
+  }).catch(err => { console.warn('[Daily Shuffle] Delete failed:', err.message); return false; });
+  _sendChain = run;
+  return run;
+}
+
+// Take a recipe out of the app and its offline copy.
+function forgetRecipe(id) {
+  recipes = recipes.filter(x => x.id !== id);
+  cloudRecipeIds.delete(id);
+  cloudCopies.delete(id);
+  _onlineWrites++;
+  const full = readStore('ds_recipe_cache_full', {});
+  delete full[id];
+  saveLibraryCache(readStore('ds_recipe_cache', []).filter(x => x.id !== id), full);
+  saveCustom();
+}
+
+// Deleted here by an older version, which never managed to delete anything online.
+const hiddenButOnline = () => [...hiddenRecipes].filter(id => cloudRecipeIds.has(id) && !deletedRecipes[id]);
+
+async function deleteHiddenOnline() {
+  const ids = hiddenButOnline();
+  if (!confirm(`Delete ${ids.length === 1 ? 'this recipe' : `all ${ids.length}`} from your online library too? You can put them back from Settings on this device.`)) return;
+  for (const id of ids) deletedRecipes[id] = { name: getRecipeById(id)?.name || 'Unnamed recipe', online: false };
+  saveRecipeStores();
+  for (const id of ids) await sendDelete(id);
+  renderRecipes();
+  renderCloudBanner();
+  if (waitingDeletes().length) showToast('⚠ Not all deleted online yet. The app will try again later');
+}
+
+async function putBackRecipe(id) {
+  const run = _sendChain.then(async () => {
+    if (deletedRecipes[id]?.online) {
+      const status = await setDeletedOnline(id, false);
+      if (status !== 'ready') throw new Error(`status ${status}`);
+    }
+    delete deletedRecipes[id];
+    saveRecipeStores();
+    hiddenRecipes.delete(id);
+    saveHiddenRecipes();
+    return true;
+  }).catch(err => { console.warn('[Daily Shuffle] Put back failed:', err.message); return false; });
+  _sendChain = run;
+  const ok = await run;
+  if (ok && !cloudRecipeIds.has(id)) await refreshLibrary();
+  renderRecipes();
+  renderCloudBanner();
+  renderDeletedList();
+  showToast(ok ? 'Recipe put back ✓' : '⚠ Couldn’t put it back just now. Nothing was lost, so please try again later');
+}
+
+function renderDeletedList() {
+  const el = document.getElementById('deletedList'); if (!el) return;
+  const rows = [...Object.entries(deletedRecipes).map(([id, x]) => [id, x.name, x.online ? '' : ' (not deleted online yet)']),
+    ...hiddenButOnline().map(id => [id, getRecipeById(id).name, ' (still online)'])];
+  el.innerHTML = rows.map(([id, name, note]) => `<div class="review-field" data-deleted="${id}">${trkEsc(name)}${note} <button class="btn-library" onclick="putBackRecipe('${id}')">Put back</button></div>`).join('')
+    || '<p style="font-size:12px;color:var(--text3)">None.</p>';
 }
 
 // A recipe that is no longer online stops being shown, with its copy kept aside
@@ -1899,13 +1996,7 @@ function setAsideRemoved(id, name, recipe, full) {
     if (wasChoice) recipeChoices[id] = wasChoice;
     return false;
   }
-  recipes = recipes.filter(x => x.id !== id);
-  cloudRecipeIds.delete(id);
-  cloudCopies.delete(id);
-  const full2 = readStore('ds_recipe_cache_full', {});
-  delete full2[id];
-  saveLibraryCache(readStore('ds_recipe_cache', []).filter(x => x.id !== id), full2);
-  saveCustom();
+  forgetRecipe(id);
   return true;
 }
 
@@ -1994,6 +2085,9 @@ async function refreshLibrary() {
   for (const [id, edit] of Object.entries(recipeEdits)) {
     if (cloudCopies.has(id)) edit.conflict = conflictingFields(edit, cloudCopies.get(id)).length > 0;
   }
+  for (const id of Object.keys(deletedRecipes)) {
+    if (deletedRecipes[id].online && cloudCopies.has(id)) delete deletedRecipes[id]; // put back elsewhere
+  }
   saveRecipeStores();
   applyOverrides(recipes);
   Object.keys(recipeEdits).forEach(showWaitingEdit);
@@ -2014,7 +2108,8 @@ function recipesToChoose() {
       const fields = conflictingFields(recipeEdits[id], cloudCopies.get(id));
       return { kind: 'edit', id, changes: Object.fromEntries(fields.map(f => [f, recipeEdits[id].changes[f]])) };
     }),
-    ...Object.keys(recipeChoices).map(id => ({ kind: 'old', id, changes: recipeChoices[id] })),
+    // No point choosing between versions of a recipe she deleted; it's asked if she puts it back.
+    ...Object.keys(recipeChoices).filter(id => !hiddenRecipes.has(id)).map(id => ({ kind: 'old', id, changes: recipeChoices[id] })),
     ...deviceOnlyRecipes().filter(sameNameOnline).map(r => {
       const twin = sameNameOnline(r).id;
       return { kind: 'twin', id: String(r.id), twin, changes: differingFields(recipeSnapshot(r, RECIPE_FULL_DATA[r.id]), cloudCopies.get(twin)) };
@@ -2029,11 +2124,14 @@ function renderCloudBanner() {
   const say = [];
   if (choose) say.push(`${choose} recipe${choose === 1 ? ' has' : 's have'} two versions: choose which to keep.`);
   if (removed) say.push(`${removed} recipe${removed === 1 ? ' is' : 's are'} no longer online.`);
+  const hidden = hiddenButOnline().length, deleting = waitingDeletes().length;
+  if (hidden) say.push(`${hidden} recipe${hidden === 1 ? '' : 's'} you deleted here ${hidden === 1 ? 'is' : 'are'} still online.`);
+  if (deleting) say.push(`${deleting} recipe${deleting === 1 ? ' is' : 's are'} waiting to be deleted online.`);
   if (waiting) say.push(`${waiting} recipe${waiting === 1 ? ' is' : 's are'} saved on this device only, and not online yet.`);
   el.style.display = say.length ? 'flex' : 'none';
   el.innerHTML = say.length ? `<span>${say.join(' ')}</span>`
-    + (choose || removed ? '<button class="btn-library" onclick="openRecipeReview()">Have a look</button>' : '')
-    + (waiting ? '<button class="btn-library" onclick="syncRecipesNow()">Try again now</button>' : '') : '';
+    + (choose || removed || hidden ? '<button class="btn-library" onclick="openRecipeReview()">Have a look</button>' : '')
+    + (waiting || deleting ? '<button class="btn-library" onclick="syncRecipesNow()">Try again now</button>' : '') : '';
   if (document.getElementById('reviewOverlay').classList.contains('open')) renderRecipeReview();
 }
 
@@ -2045,7 +2143,7 @@ function fieldText(f, v) {
 }
 
 function renderRecipeReview() {
-  const items = recipesToChoose(), removed = Object.entries(removedRecipes);
+  const items = recipesToChoose(), removed = Object.entries(removedRecipes), hidden = hiddenButOnline();
   const lists = (title, lines) => lines.length ? `<i>${title}</i>${lines.map(l => `<div>• ${trkEsc(l)}</div>`).join('')}` : '';
   const fieldHtml = (f, online, here) => {
     let body;
@@ -2080,7 +2178,11 @@ function renderRecipeReview() {
       <p>These were on this device but aren’t in your online library, usually because you deleted them. They’ve been taken out of the app here too. To leave them out, press OK.</p>
       ${removed.map(([id, x]) => `<div class="review-field" data-removed="${id}">${trkEsc(x.name)} <button class="btn-library" onclick="addBackRemoved('${id}')">Add back</button></div>`).join('')}
       <div class="review-actions"><button class="btn-library" onclick="dismissRemoved()">OK, leave them out</button></div></div>` : ''}
-    ${!items.length && !removed.length ? '<p>All done. This device matches your online recipes.</p>' : ''}`;
+    ${hidden.length ? `<div class="review-item"><h4>Deleted here, but still online</h4>
+      <p>You deleted these on this device, but an old fault meant they never left your online library.</p>
+      ${hidden.map(id => `<div class="review-field">${trkEsc(getRecipeById(id).name)} <button class="btn-library" onclick="putBackRecipe('${id}')">Put back</button></div>`).join('')}
+      <div class="review-actions"><button class="btn-library" onclick="deleteHiddenOnline()">Delete ${hidden.length === 1 ? 'it' : `all ${hidden.length}`} online too</button></div></div>` : ''}
+    ${!items.length && !removed.length && !hidden.length ? '<p>All done. This device matches your online recipes.</p>' : ''}`;
 }
 function openRecipeReview() { closeSettings(); document.getElementById('reviewOverlay').classList.add('open'); renderRecipeReview(); }
 function closeRecipeReview() { document.getElementById('reviewOverlay').classList.remove('open'); }
@@ -2134,6 +2236,19 @@ async function keepAllOnline() {
 
 async function addBackRemoved(id) {
   const x = removedRecipes[id]; if (!x) return;
+  // Usually it was deleted in the app, so the online row still exists: bring that back
+  // rather than upload a second one. Anything this copy says differently is a choice.
+  let status;
+  try { status = await setDeletedOnline(id, false); }
+  catch(e) { showToast('⚠ Couldn’t add it back just now. It’s still on the list'); return; }
+  if (status !== null) {
+    if (status !== 'ready') { showToast('⚠ This one is online but still marked for review, so it can’t be shown yet'); return; }
+    recipeChoices[id] = recipeSnapshot(x.recipe, x.full); // refreshLibrary() trims it to what differs
+    delete removedRecipes[id];
+    saveRecipeStores();
+    await refreshLibrary();
+    return;
+  }
   const r = { ...x.recipe, id: Date.now(), name: x.name };
   for (const f of FULL_DATA_FIELDS) delete r[f];
   recipes.push(r);
@@ -2386,21 +2501,19 @@ function saveOverrides() {
 async function deleteRecipe(id) {
   const r = getRecipeById(id); if (!r) return;
   const isCloudRecipe = cloudRecipeIds.has(id);
-  if (!confirm(`Delete "${r.name}"?${isCloudRecipe ? '\n\nThis is a library recipe — it will be hidden. You can restore it from Settings.' : ''}`)) return;
+  if (!confirm(`Delete "${r.name}"?${isCloudRecipe ? '\n\nIt will go from your online library and all your devices. You can put it back from Settings on this device.' : ''}`)) return;
   if (isCloudRecipe) {
-    // Hide locally immediately; soft-delete in Supabase in the background. The
-    // database's security rules currently refuse this, so say what happened.
     hiddenRecipes.add(id);
     saveHiddenRecipes();
-    fetch(`${RECIPE_LIB_URL}/rest/v1/recipes?id=eq.${id}`, {
-      method: 'PATCH',
-      headers: RECIPE_LIB_HEADERS,
-      body: JSON.stringify({ import_status: 'deleted' })
-    }).then(res => { if (!res.ok) throw new Error(`HTTP ${res.status}`); })
-      .catch(err => {
-        console.warn('[Daily Shuffle] Soft-delete failed:', err.message);
-        showToast('⚠ Hidden on this device, but not deleted online');
-      });
+    deletedRecipes[id] = { name: r.name, online: false };
+    saveRecipeStores();
+    closeModal();
+    renderRecipes();
+    const ok = await sendDelete(id);
+    renderRecipes();
+    renderCloudBanner();
+    showToast(ok ? 'Recipe deleted ✓' : '⚠ Hidden here, but not deleted online yet. The app will try again later');
+    return;
   } else {
     // Only on this device, so there is no online row to delete.
     recipes = recipes.filter(x => String(x.id) !== String(id));
@@ -2412,14 +2525,6 @@ async function deleteRecipe(id) {
   renderRecipes();
   showToast('Recipe deleted.');
 }
-function restoreHiddenRecipes() {
-  hiddenRecipes.clear();
-  saveHiddenRecipes();
-  renderRecipes();
-  const n = document.getElementById('restoreNotice');
-  if (n) { n.style.display='inline'; setTimeout(()=>n.style.display='none', 2500); }
-}
-
 // ─── BACKUP / RESTORE ────────────────────────────────────────────────────────
 // A backup is a verbatim copy of every ds_* value on this device, so state added
 // later is covered without touching this code. Only BACKUP_EXCLUDED stays out.
@@ -3600,7 +3705,7 @@ async function syncRecipesNow() {
   const ok = await refreshLibrary();
   if (ok) { await syncLocalRecipes(); await sendWaitingEdits(); renderRecipes(); renderCloudBanner(); }
   if (btn) { btn.disabled = false; btn.textContent = '↻ Check recipes now'; }
-  const left = Object.keys(recipeEdits).length + deviceOnlyRecipes().length + Object.keys(recipeChoices).length;
+  const left = waitingDeletes().length + hiddenButOnline().length + Object.keys(recipeEdits).length + deviceOnlyRecipes().length + recipesToChoose().length;
   const msg = !ok ? '⚠ Couldn’t reach your online recipes. Nothing was lost'
     : left ? `⚠ ${left} recipe${left === 1 ? '' : 's'} still to sort out` : '✓ Everything is saved online';
   if (notice) { notice.textContent = msg; notice.style.color = ok && !left ? 'var(--green)' : 'var(--accent)'; notice.style.display = 'inline'; }
@@ -5942,7 +6047,7 @@ async function syncLocalRecipes() {
   const CACHE_TTL = 30 * 60 * 1000; // 30 minutes
   const cacheAt = localStorage.getItem('ds_recipe_cache_at');
   const cacheAge = cacheAt ? Date.now() - new Date(cacheAt).getTime() : Infinity;
-  if (cacheAge >= CACHE_TTL || recipes.length === 0 || hasOldCopies() || Object.keys(recipeEdits).length || deviceOnlyRecipes().length) {
+  if (cacheAge >= CACHE_TTL || recipes.length === 0 || hasOldCopies() || Object.keys(recipeEdits).length || deviceOnlyRecipes().length || waitingDeletes().length) {
     if (await refreshLibrary()) {
       showToast(`Library updated — ${cloudRecipeIds.size} recipes loaded ✓`);
       await syncLocalRecipes();
@@ -5958,7 +6063,7 @@ async function syncLocalRecipes() {
 
 // Signal is back: send what was waiting.
 window.addEventListener('online', async () => {
-  if (!Object.keys(recipeEdits).length && !deviceOnlyRecipes().length && !hasOldCopies()) return;
+  if (!Object.keys(recipeEdits).length && !deviceOnlyRecipes().length && !hasOldCopies() && !waitingDeletes().length) return;
   if (!await refreshLibrary()) return;
   await syncLocalRecipes();
   await sendWaitingEdits();
@@ -6107,6 +6212,7 @@ function openSettings() {
   const status = document.getElementById('keyStatus');
   status.textContent = key ? '✓ Key saved (' + key.slice(0,10) + '…)' : '';
   status.className = 'key-status' + (key ? ' ok' : '');
+  renderDeletedList();
   document.getElementById('settingsOverlay').classList.add('open');
   // Highlight active theme swatch
   const currentTheme = localStorage.getItem('ds_theme') || 'natural';
