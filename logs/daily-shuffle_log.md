@@ -44,6 +44,10 @@ original ingredient lines into parts.
   still online, 4 recipes' tips or storage notes go online. Stored ingredient text untouched, restore
   56/56 items exact. It led to two fixes: "4 each x" equals "4 x", and recipes deleted here are not
   asked about.
+- **Two live recipe changes at her request (2027-01-02)**, after that test: `Basic Oat Flour Pancakes`
+  (`9af1cd54…`) marked deleted, and `30 g egg whites (~1 egg white)` added to `Single Serve Butternut &
+  Cinnamon Muffin` (`2311182f…`) as line 8. Its baking soda line was kept: the phone's copy has baking
+  powder twice, which looks like a slip. She has been told. No other row changed.
 - `backup_test.mjs` 27/27 and 14/14; its plants now run three at a time. Smoke test 5/5.
 
 ## Artifacts Produced / Modified
@@ -78,9 +82,10 @@ Works in Chromium. The live app is still v54 until the PR is merged.
 - None beyond the merge.
 
 ## Environment & Config Notes
-Branch `claude/kind-brown-umlu3j`. Supabase `jsxcctrskkkxgdxfaduo`: 345 recipes, 317 ready.
+Branch `claude/kind-brown-umlu3j`. Supabase `jsxcctrskkkxgdxfaduo`: 345 recipes, 316 ready.
 `select md5(string_agg(id::text||coalesce(ingredient_sections::text,''),'|' order by id)) from recipes`
-= `66b77822fc5bba9172bfefd7cc7c1b3f`, unchanged since before 5a. It will change once she edits recipes.
+= `3b544dfd89c0d8fbb3d4eb0af9dbe024` since the muffin change of 2027-01-02. It was
+`66b77822fc5bba9172bfefd7cc7c1b3f` from before 5a until then, and changes whenever she edits recipes.
 
 ## Notes & Gotchas
 - As the app's role, a PATCH to a non-ready recipe answers 200 with no rows. Tested, then undone.
