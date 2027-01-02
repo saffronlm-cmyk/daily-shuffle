@@ -4,6 +4,99 @@ Rolling log of Claude sessions on the Daily Shuffle project. Newest entry at the
 
 ---
 
+# Supabase move step 5b: the online copy of a recipe is the real one
+**Date:** 2027-01-01
+**Project:** Daily Shuffle — data model / Supabase move
+**Mode:** Rolling Log + GitHub Push
+**Status:** In Progress. 5b and online Delete built and tested, draft PR #92 open. Waiting for Saffron to merge it.
+
+---
+
+## Project Context
+Step 5 of `supabase-move-plan.md`, second of two PRs. 5a (backup) is the entry below; she merged it
+as PR #91 and has confirmed every device is backed up. She approved step 5 only.
+
+## Session Goal
+Stop device copies overriding online recipes. Where they differ she chooses, a failed save keeps
+her edit, and recipes she deleted don't come back.
+
+## State Before This Session
+`applyOverrides()` always let `ds_overrides` win, and `saveOverrides()` stored every recipe, not just
+edited ones. A recipe missing online was kept as "custom". Edits PATCHed the whole recipe, splitting
+original ingredient lines into parts.
+
+## What Was Done
+- Migration `recipes_add_tips_and_storage` **applied to the live database**: two empty text columns.
+  Hashes of all other data are identical before and after.
+- All recipe edits now go through `queueEdit()` then `sendEdit()`, sending changed fields only.
+- `refreshLibrary()` is the one way the library is loaded. `compareOldCopies()` clears old copies that
+  match and lists those that differ.
+- New banner and "Recipes to check" list. "Sync all edits to library" became "Check recipes now".
+- "2 avocados" no longer becomes 2 g, in the editor or on the grocery list.
+- `scripts/online_copy_test.mjs` started at 64 checks and 19 planted faults. Two plants were missed at
+  first, so a case was added (a deleted recipe held both as "custom" and as an old edit).
+- **Then, at her request, made Delete work online** (same PR, as it builds on this code). Migration
+  `set_recipe_deleted_function` is **live**. Delete retries if it fails, "Put back" is per recipe in
+  Settings, and "Add back" on another device restores the same row. Recipes an older version only hid
+  are listed, never deleted without asking. Test now 77/77, 24/24 planted faults.
+- **Tested with one of her real backups** (iPhone app) against a copy of the live recipes, all in the
+  sandbox: 325 old copies compared, 4 differ, 8 are no longer online, 2 were deleted here but are
+  still online, 4 recipes' tips or storage notes go online. Stored ingredient text untouched, restore
+  56/56 items exact. It led to two fixes: "4 each x" equals "4 x", and recipes deleted here are not
+  asked about.
+- **Two live recipe changes at her request (2027-01-02)**, after that test: `Basic Oat Flour Pancakes`
+  (`9af1cd54…`) marked deleted, and `30 g egg whites (~1 egg white)` added to `Single Serve Butternut &
+  Cinnamon Muffin` (`2311182f…`) as line 8. Its baking soda line was kept: the phone's copy has baking
+  powder twice, which looks like a slip. She has been told. No other row changed.
+- `backup_test.mjs` 27/27 and 14/14; its plants now run three at a time. Smoke test 5/5.
+
+## Artifacts Produced / Modified
+
+| File | What it is | Status | Location |
+|------|------------|--------|----------|
+| index.html | Block headed "THE ONLINE COPY IS THE REAL ONE", editor save, upload, refresh, banner, list | Modified | root |
+| sw.js | Cache v54 → v55 | Modified | root |
+| online_copy_test.mjs | Checks against a pretend Supabase, plus planted faults | Created | scripts/ |
+| backup_test.mjs | New stored keys, faster | Modified | scripts/ |
+| CLAUDE.md, supabase-move-plan.md, scripts/README.md, recipe-db SKILL.md | Status and rules | Modified | repo |
+
+## Decisions & Reasoning
+- **Compare values, not `updated_at`, to spot online changes**: bulk edits via SQL often don't touch
+  `updated_at`. It is used only as a guard on the save itself.
+- **Only non-blank device values count as a difference**: a blank holds nothing to lose.
+- **Tips and storage upload without asking when online is empty**: they had no online column before.
+- **Device macros are a choice only where online has none**: online macros were already the ones shown.
+- **A library list under half its previous size is treated as a fault**, not as deletions.
+- **A narrow function rather than looser row security**: it takes one recipe at a time, only switches
+  `ready` and `deleted`, and never removes a row. Anyone with the public key can call it; she was told
+  and said yes.
+
+## Current State (end of session)
+Works in Chromium. The live app is still v54 until the PR is merged.
+
+## Next Steps
+1. Saffron merges the PR, opens the app on each device and works through "Recipes to check".
+2. **Step 6 needs her yes.** Don't start it.
+
+## Open Questions / Blockers
+- None beyond the merge.
+
+## Environment & Config Notes
+Branch `claude/kind-brown-umlu3j`. Supabase `jsxcctrskkkxgdxfaduo`: 345 recipes, 316 ready.
+`select md5(string_agg(id::text||coalesce(ingredient_sections::text,''),'|' order by id)) from recipes`
+= `3b544dfd89c0d8fbb3d4eb0af9dbe024` since the muffin change of 2027-01-02. It was
+`66b77822fc5bba9172bfefd7cc7c1b3f` from before 5a until then, and changes whenever she edits recipes.
+
+## Notes & Gotchas
+- As the app's role, a PATCH to a non-ready recipe answers 200 with no rows. Tested, then undone.
+- 17 rows are `review` or `custom`, which the app can't see. If a device holds a copy of one, it is
+  listed as "no longer online"; "Add back" would make a second row.
+- Not tested: a real iPhone or Safari, her other devices' data, or a live save from the app itself (the
+  sandbox can't reach Supabase over the web). The "real lines" check uses the 2,660 distinct lines in
+  `recipe-ingredient-normalisation.final.csv`, not today's table.
+
+---
+
 # Supabase move step 5a: "Back up everything" and restore
 **Date:** 2027-01-01
 **Project:** Daily Shuffle — data model / Supabase move

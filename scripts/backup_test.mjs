@@ -65,6 +65,9 @@ function deviceData() {
     ds_pb_seeded_v1: '1', ds_pb_seeded_v2: '1', ds_schema_version: '2', ds_theme: 'coastal', ds_unit_pref: 'imperial',
     ds_plan_locked: '1', ds_plan_slots: j({ breakfast: true, lunch: true, dinner: true, snack: false, snack2: true }),
     ds_current_plan: j({ days: [{ day: 'Mon', dateISO: '2027-01-04T00:00:00.000Z', slots: { dinner: slot(uuid(2)) } }] }),
+    ds_recipe_edits: j({ [uuid(7)]: { base: { name: 'Recipe 7' }, changes: { name: 'Waiting to go online' } } }),
+    ds_recipe_choices: j({ [uuid(8)]: { notes: 'older note' } }), ds_removed_recipes: j({ [uuid(900)]: { name: 'Gone', recipe: {}, full: {} } }),
+    ds_deleted_recipes: j({ [uuid(901)]: { name: 'Deleted here', online: true } }),
     ds_last_sync: '2026-04-27T07:07:09.813Z', ds_trk_targets: j({ kcal: 1750 }),
     ds_trk_staples: j([{ id: 's1', name: 'Oats' }]), ds_trk_saved_meals: j([{ id: 'm1', name: 'Usual breakfast' }]), ...days,
     // left behind by tabs that now live in legacy/, and a key from a future version
@@ -75,20 +78,22 @@ function deviceData() {
 }
 
 // ── harness ─────────────────────────────────────────────────────────────────
-let appHtml = APP;
+const versions = [APP]; // the app, then any deliberately broken copies, at /0/, /1/, …
 const server = http.createServer((req, res) => {
   const p = new URL(req.url, 'http://x').pathname;
   if (p === '/blank') { res.writeHead(200, { 'Content-Type': 'text/html' }); res.end('<p>blank'); return; }
-  if (p === '/' || p === '/index.html') { res.writeHead(200, { 'Content-Type': 'text/html' }); res.end(appHtml); return; }
+  const v = p.match(/^\/(\d+)\/index\.html$/);
+  if (v) { res.writeHead(200, { 'Content-Type': 'text/html' }); res.end(versions[v[1]]); return; }
   res.writeHead(404); res.end();
 });
 await new Promise(r => server.listen(0, '127.0.0.1', r));
 const base = `http://127.0.0.1:${server.address().port}`;
 const browser = await chromium.launch();
 
-async function device(stored, { init, personalCloud, ...opts } = {}) {
+async function openDevice(version, stored, { init, personalCloud, ...opts } = {}) {
   const ctx = await browser.newContext({ serviceWorkers: 'block', acceptDownloads: true, ...opts });
   const page = await ctx.newPage();
+  page.version = version;
   page.setDefaultTimeout(8000);
   page.errors = []; page.dialogs = []; page.accept = true;
   page.on('pageerror', e => page.errors.push(e.message));
@@ -102,7 +107,7 @@ async function device(stored, { init, personalCloud, ...opts } = {}) {
   await open(page);
   return page;
 }
-const open = async page => { await page.goto(`${base}/index.html`, { waitUntil: 'load' }); await page.waitForTimeout(400); };
+const open = async page => { await page.goto(`${base}/${page.version}/index.html`, { waitUntil: 'load' }); await page.waitForTimeout(400); };
 const stored = page => page.evaluate(() => Object.fromEntries(Object.keys(localStorage).map(k => [k, localStorage.getItem(k)])));
 const status = page => page.textContent('#backupStatus');
 const press = async page => { await page.click('#settingsBtn'); await page.click('#btnBackup'); };
@@ -120,14 +125,15 @@ async function restore(page, text) {
 const noSecrets = o => Object.fromEntries(Object.entries(o).filter(([k]) => !(k in SECRETS)));
 const diff = (want, got) => [...new Set([...Object.keys(want), ...Object.keys(got)])].filter(k => want[k] !== got[k]);
 
-async function runChecks(log) {
+async function runChecks(version, log) {
+  const device = (...args) => openDevice(version, ...args);
   const results = [];
   const check = (name, ok, detail = '') => { results.push({ name, ok }); if (log) console.log(`${ok ? '✅' : '❌'} ${name}${detail ? ` — ${detail}` : ''}`); };
   const section = async (name, fn) => { try { await fn(); } catch (e) { check(`${name}: ran to completion`, false, e.message.split('\n')[0]); } };
   const seed = deviceData();
   let file, before;
 
-  const used = [...new Set([...appHtml.matchAll(/localStorage\.setItem\('(ds_\w+)'/g)].map(m => m[1]))].filter(k => !(k in SECRETS));
+  const used = [...new Set([...versions[version].matchAll(/localStorage\.setItem\('(ds_\w+)'/g)].map(m => m[1]))].filter(k => !(k in SECRETS));
   const unseeded = used.filter(k => !Object.keys(seed).some(s => s === k || (k.endsWith('_') && s.startsWith(k))));
   check('the pretend device has a value for every key the app writes', !unseeded.length, unseeded.join(', ') || `${used.length} keys`);
 
@@ -285,19 +291,24 @@ const PLANTS = [
   ['page not restarted after a restore', "      // Straight away: the page still holds the old data and could save it back.\n      location.reload();", ''],
 ];
 
-const results = await runChecks(true);
+const results = await runChecks(0, true);
 const failed = results.filter(r => !r.ok).length;
 console.log(`\nbackup test: ${results.length - failed}/${results.length} checks passed`);
 let missed = 0;
 if (process.argv.includes('--plant')) {
   console.log('\nplanted faults:');
-  for (const [name, from, to] of PLANTS) {
-    if (APP.split(from).length !== 2) { missed++; console.log(`❌ ${name} — could not be planted, the app's code has changed`); continue; }
-    appHtml = APP.replace(from, () => to);
-    const caught = (await runChecks(false)).filter(r => !r.ok);
-    if (!caught.length) missed++;
-    console.log(`${caught.length ? '✅ caught' : '❌ MISSED'}: ${name}${caught.length ? ` — by "${caught[0].name}"` : ''}`);
-  }
+  // Three at a time: separate browser contexts, so they can't affect each other.
+  const queue = [...PLANTS];
+  await Promise.all([1, 2, 3].map(async () => {
+    for (let plant; (plant = queue.shift());) {
+      const [name, from, to] = plant;
+      if (APP.split(from).length !== 2) { missed++; console.log(`❌ ${name} — could not be planted, the app's code has changed`); continue; }
+      const version = versions.push(APP.replace(from, () => to)) - 1;
+      const caught = (await runChecks(version, false)).filter(r => !r.ok);
+      if (!caught.length) missed++;
+      console.log(`${caught.length ? '✅ caught' : '❌ MISSED'}: ${name}${caught.length ? ` — by "${caught[0].name}"` : ''}`);
+    }
+  }));
   console.log(`\nplanted faults: ${PLANTS.length - missed}/${PLANTS.length} caught`);
 }
 await browser.close();

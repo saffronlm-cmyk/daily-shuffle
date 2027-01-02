@@ -498,6 +498,14 @@
   .edit-saved-notice { font-size: 12px; color: var(--green); margin-left: 8px; }
 
   /* ── Library export/import ──────────────────────────────────────────────── */
+  .cloud-banner { align-items: center; gap: 10px; flex-wrap: wrap; margin: 12px 16px 0; padding: 10px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); font-size: 13px; line-height: 1.45; color: var(--text2); }
+  .cloud-banner span { flex: 1; min-width: 180px; }
+  .review-item { padding: 14px 0; border-top: 1px solid var(--border); font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+  .review-item h4 { font-size: 14px; margin: 0 0 6px; }
+  .review-field { margin: 0 0 8px; }
+  .review-field b { display: block; font-size: 11px; color: var(--text3); }
+  .review-field i { font-style: normal; font-weight: 600; }
+  .review-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
   .btn-library { background: none; border: 1px solid var(--border); color: var(--text3); padding: 5px 11px; border-radius: 6px; font-size: 11px; font-weight: 600; transition: all .15s; flex-shrink: 0; }
   .btn-library:hover { color: var(--text); border-color: var(--text3); }
 
@@ -957,17 +965,16 @@
           <button class="btn-library" onclick="document.getElementById('importIngCsvInput').click()">⬆ Import ingredient CSV</button>
           <input type="file" id="importIngCsvInput" accept=".csv" style="display:none" onchange="importRecipeIngredientsCsv(event)">
         </div>
-        <p style="font-size:12px;color:var(--text2);margin:12px 0 8px;line-height:1.5">Re-sends every edit and nutrition estimate saved on <em>this device</em> to the cloud library. Run this once if a recipe you edited doesn't look right elsewhere — a past bug let some edits save locally without ever reaching the cloud.</p>
+        <p style="font-size:12px;color:var(--text2);margin:12px 0 8px;line-height:1.5">The online copy of each recipe is the real one. This fetches the latest recipes and sends any edit still waiting on <em>this device</em>.</p>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-          <button class="btn-library" id="btnSyncAllRecipes" onclick="syncAllOverridesToLibrary()">↻ Sync all edits to library</button>
+          <button class="btn-library" id="btnSyncAllRecipes" onclick="syncRecipesNow()">↻ Check recipes now</button>
           <span id="syncAllNotice" style="font-size:12px;color:var(--green);display:none"></span>
         </div>
       </div>
       <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border)">
         <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--text3);margin-bottom:6px">Deleted Recipes</div>
-        <p style="font-size:12px;color:var(--text2);margin-bottom:10px;line-height:1.5">Built-in recipes that you delete are hidden, not permanently removed. Restore them here.</p>
-        <button class="btn-library" onclick="restoreHiddenRecipes()">Restore hidden recipes</button>
-        <span id="restoreNotice" style="font-size:12px;color:var(--green);margin-left:10px;display:none">✓ Restored</span>
+        <p style="font-size:12px;color:var(--text2);margin-bottom:10px;line-height:1.5">Recipes you deleted on <em>this device</em>. Your online library keeps a copy, so you can put them back.</p>
+        <div id="deletedList"></div>
       </div>
       <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border)">
         <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--text3);margin-bottom:6px">Price Book</div>
@@ -1026,6 +1033,16 @@
       </div>
     </div>
   </div>
+
+  <!-- ── RECIPE COPIES TO CHOOSE BETWEEN ───────────────────────────────────── -->
+  <div class="settings-overlay" id="reviewOverlay" onclick="if(event.target===this)closeRecipeReview()">
+    <div class="settings-panel">
+      <button class="modal-close" onclick="closeRecipeReview()" aria-label="Close">×</button>
+      <div id="reviewBody"></div>
+    </div>
+  </div>
+
+  <div class="cloud-banner" id="cloudBanner" role="status" style="display:none"></div>
 
   <main>
     <!-- ── RECIPES TAB ──────────────────────────────────────────────────── -->
@@ -1473,8 +1490,7 @@ const cloudRecipeIds = new Set(); // populated on load
 // a cloud write: the Set is client-side bookkeeping that can fall behind
 // reality (a recipe created in one session, then edited in a later one where
 // the Set was never re-populated with it — see the 2026-09-10 log entries),
-// and a stale Set previously made patchRecipeToLibrary()/
-// patchNutritionToLibrary() silently no-op forever on an affected recipe,
+// and a stale Set previously made saves silently no-op on an affected recipe,
 // with no error shown. A real Supabase id is always a uuid; a genuine
 // local-only recipe's fallback id is a Date.now() integer, which fails this
 // test and (if it ever reached a PATCH anyway) would also be rejected by
@@ -1510,7 +1526,7 @@ function mapSupabaseToApp(row) {
     prepTime: row.prep_cook_time || '',
     costTier: row.cost_tier || '',
     source: row.creator_handle || '',
-    instagramUrl: row.creator_handle ? `https://www.instagram.com/${row.creator_handle.replace(/^@/, '')}` : '',
+    instagramUrl: !row.creator_handle ? '' : /^https?:/i.test(row.creator_handle) ? row.creator_handle : `https://www.instagram.com/${row.creator_handle.replace(/^@/, '')}`,
     description: row.subtitle || '',
     notes: row.notes || '',
   };
@@ -1538,16 +1554,27 @@ function flattenIngredientSections(sections) {
   );
 }
 
+// What ds_recipe_cache_full holds per recipe.
+function fullDataFromRow(row) {
+  return {
+    ingredients: flattenIngredientSections(row.ingredient_sections),
+    method: row.method_steps || [],
+    tips: row.tips || '',
+    storage: row.storage || '',
+    nutrition: row.calories != null ? { kcal: parseFloat(row.calories), protein: parseFloat(row.protein_g), carbs: parseFloat(row.carbs_g), fat: parseFloat(row.fat_g) } : null,
+  };
+}
+// Assigns every field, blank ones included, so text cleared online clears here.
 function populateFullDataFromRow(row) {
-  if (!RECIPE_FULL_DATA[row.id]) RECIPE_FULL_DATA[row.id] = {};
-  if (row.ingredient_sections) RECIPE_FULL_DATA[row.id].ingredients = flattenIngredientSections(row.ingredient_sections);
-  if (row.method_steps?.length) RECIPE_FULL_DATA[row.id].method = row.method_steps;
-  if (row.calories != null) RECIPE_FULL_DATA[row.id].nutrition = { kcal: parseFloat(row.calories), protein: parseFloat(row.protein_g), carbs: parseFloat(row.carbs_g), fat: parseFloat(row.fat_g) };
+  const fd = RECIPE_FULL_DATA[row.id] || (RECIPE_FULL_DATA[row.id] = {});
+  Object.assign(fd, fullDataFromRow(row));
+  delete fd.costPerPortionComputed;
 }
 
 let _lastFetchError = null;
 
-async function fetchCloudRecipes() {
+// Every ready recipe as its raw row, or null if they could not be fetched.
+async function fetchCloudRows() {
   _lastFetchError = null;
   try {
     const res = await fetch(
@@ -1556,23 +1583,8 @@ async function fetchCloudRecipes() {
     );
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const rows = await res.json();
-    const appRecipes = rows.map(mapSupabaseToApp);
-    // Populate full data cache
-    const fullCache = {};
-    for (const row of rows) {
-      populateFullDataFromRow(row);
-      fullCache[row.id] = {
-        ingredients: flattenIngredientSections(row.ingredient_sections),
-        method: row.method_steps || [],
-        nutrition: row.calories != null ? { kcal: parseFloat(row.calories), protein: parseFloat(row.protein_g), carbs: parseFloat(row.carbs_g), fat: parseFloat(row.fat_g) } : null,
-      };
-    }
-    if (appRecipes.length > 0) {
-      localStorage.setItem('ds_recipe_cache', JSON.stringify(appRecipes));
-      localStorage.setItem('ds_recipe_cache_full', JSON.stringify(fullCache));
-      localStorage.setItem('ds_recipe_cache_at', new Date().toISOString());
-    }
-    return appRecipes;
+    if (!rows.length) throw new Error('no recipes returned');
+    return rows;
   } catch (err) {
     _lastFetchError = err.message;
     console.warn('[Daily Shuffle] Cloud recipe fetch failed:', err.message);
@@ -1593,14 +1605,8 @@ function showRecipeLoadError(msg) {
 async function retryLoadRecipes() {
   const grid = document.getElementById('recipeGrid');
   if (grid) grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:40px 20px;color:var(--text-muted,#888)">Loading recipes…</div>`;
-  const fresh = await fetchCloudRecipes();
-  if (fresh && fresh.length) {
-    cloudRecipeIds.clear();
-    for (const r of fresh) cloudRecipeIds.add(r.id);
-    const custom = recipes.filter(r => !cloudRecipeIds.has(r.id));
-    recipes = [...fresh, ...custom];
-    renderRecipes();
-    showToast(`Library loaded — ${fresh.length} recipes ✓`);
+  if (await refreshLibrary()) {
+    showToast(`Library loaded — ${cloudRecipeIds.size} recipes ✓`);
   } else {
     showRecipeLoadError('Could not load recipes. Check your connection and try again.');
   }
@@ -1625,12 +1631,646 @@ function loadCachedRecipes() {
   }
 }
 
+// ─── THE ONLINE COPY IS THE REAL ONE ─────────────────────────────────────────
+// Supabase holds the real copy of every recipe; the ds_recipe_cache pair is a
+// spare for when there is no signal. Nothing on this device overrides it except:
+//   ds_recipe_edits    edits not saved online yet: {id: {base, changes, conflict}}.
+//                      `base` is the online value each change was made from, so a
+//                      change made elsewhere in the meantime is noticed.
+//   ds_recipe_choices  copies from before 2027-01 that differ from online: {id: changes}.
+//                      Shown in the "choose" list, never applied by themselves.
+//   ds_removed_recipes copies of recipes no longer online: {id: {name, recipe, full}}.
+//   ds_deleted_recipes recipes deleted here: {id: {name, online}}. `online` is false
+//                      until the database confirms it; ds_hidden_recipes hides it meanwhile.
+// Checked by scripts/online_copy_test.mjs.
+function readStore(key, fallback) {
+  try { return JSON.parse(localStorage.getItem(key)) || fallback; } catch(e) { return fallback; }
+}
+let recipeEdits    = readStore('ds_recipe_edits', {});
+let recipeChoices  = readStore('ds_recipe_choices', {});
+let removedRecipes = readStore('ds_removed_recipes', {});
+let deletedRecipes = readStore('ds_deleted_recipes', {});
+const cloudCopies = new Map(); // id → recipeSnapshot() of the last online copy seen
+const _promotedIds = {};       // local id → online id, for pages open during an upload
+let _onlineWrites = 0;         // lets refreshLibrary() spot a save that overtook it
+
+function saveRecipeStores() {
+  try {
+    localStorage.setItem('ds_recipe_edits', JSON.stringify(recipeEdits));
+    localStorage.setItem('ds_recipe_choices', JSON.stringify(recipeChoices));
+    localStorage.setItem('ds_removed_recipes', JSON.stringify(removedRecipes));
+    localStorage.setItem('ds_deleted_recipes', JSON.stringify(deletedRecipes));
+    return true;
+  } catch(e) {
+    showToast('⚠ This device is full, so your change may be lost if you close the app');
+    return false;
+  }
+}
+
+const RECIPE_FIELDS = {
+  name: 'Name', description: 'Description', mealTypes: 'Meal types', proteinSource: 'Protein source',
+  cuisine: 'Cuisine', cravings: 'Cravings', carbType: 'Carb type', servings: 'Servings', prepTime: 'Prep time',
+  costTier: 'Cost tier', instagramUrl: 'Source link', notes: 'Notes', ingredients: 'Ingredients',
+  method: 'Method', tips: 'Tips', storage: 'Storage', nutrition: 'Macros per serving',
+};
+const FULL_DATA_FIELDS = new Set(['ingredients', 'method', 'tips', 'storage', 'nutrition']);
+
+function recipeSnapshot(r, fd) {
+  const out = {};
+  for (const f of Object.keys(RECIPE_FIELDS)) out[f] = FULL_DATA_FIELDS.has(f) ? fd?.[f] : r[f];
+  return out;
+}
+
+function ingredientLineText(ing) {
+  if (ing == null || typeof ing === 'string') return ing || '';
+  if (ing.item != null) return String(ing.item);
+  const noQty = ing.qty == null || ing.qty === '';
+  // The editor used to put "g" on every line without a unit; with no amount
+  // either ("g salt") it can only be that.
+  // And "4 each sweet potatoes" is just 4 sweet potatoes.
+  const unit = (noQty && ing.unit === 'g') || ing.unit === 'each' ? null : ing.unit;
+  return [noQty ? null : ing.qty, unit, ing.name, ing.note ? `(${ing.note})` : null].filter(Boolean).join(' ');
+}
+// The same line however it was split up: "200g flour" = {qty:200, unit:'g', name:'flour'}.
+function ingredientLineKey(ing) {
+  const p = parseQty(ingredientLineText(ing));
+  return [p.qty == null ? '' : Math.round(p.qty * 1000) / 1000, (p.unit || '').toLowerCase(), p.name, p.note || '']
+    .join('|').replace(/\s+/g, ' ');
+}
+
+// A comparable form of one field, blind to differences that mean nothing.
+function comparable(field, v) {
+  switch (field) {
+    case 'ingredients': return (v || []).map(i => `${i.group || ''}¦${ingredientLineKey(i)}`).join('\n');
+    case 'method': return (v || []).map(s => String(s).trim()).filter(Boolean).join('\n');
+    case 'mealTypes': case 'cravings': return [...(v || [])].sort().join(',');
+    case 'nutrition': return v && v.kcal != null ? [v.kcal, v.protein, v.carbs, v.fat].map(n => Math.round((+n || 0) * 10) / 10).join(',') : '';
+    case 'instagramUrl': return String(v || '').replace(/^https?:\/\/(www\.)?instagram\.com\//, '').replace(/^@/, '').replace(/\/$/, '');
+    case 'carbType': return v || 'none';
+    default: return String(v ?? '').replace(/\r\n/g, '\n').trim();
+  }
+}
+const sameField = (field, a, b) => comparable(field, a) === comparable(field, b);
+
+// Fields where a copy says something the online recipe doesn't. Blank fields are
+// left out: there is nothing in them to lose.
+function differingFields(copy, online) {
+  const out = {};
+  for (const f of Object.keys(RECIPE_FIELDS)) {
+    if (comparable(f, copy[f]) !== comparable(f, undefined) && !sameField(f, copy[f], online?.[f])) out[f] = copy[f];
+  }
+  return out;
+}
+
+const sourceHandle = url => {
+  const m = String(url || '').match(/^https?:\/\/(?:www\.)?instagram\.com\/@?([\w.]+)\/?$/);
+  return m ? '@' + m[1] : (url || null);
+};
+
+// Rebuild ingredient_sections, reusing the stored line exactly as it was written
+// for every line that hasn't changed. Only new or changed lines are replaced.
+function buildIngredientSections(ingredients, storedSections) {
+  const stored = Array.isArray(storedSections) ? storedSections : [];
+  const originals = new Map();
+  for (const sec of stored) for (const raw of (sec.ingredients || [])) {
+    const [line] = flattenIngredientSections([{ ingredients: [raw] }]);
+    if (!line) continue;
+    const key = ingredientLineKey(line);
+    if (!originals.has(key)) originals.set(key, []);
+    originals.get(key).push(raw);
+  }
+  const out = [];
+  let title = null;
+  for (const ing of ingredients) {
+    const group = ing.group || '';
+    if (!out.length || group !== title) {
+      const sec = stored.find(x => (x.section_title || '') === group);
+      out.push({ ...(sec || { section_title: group || null }), ingredients: [] });
+      title = group;
+    }
+    const original = originals.get(ingredientLineKey(ing))?.shift();
+    const { group: _, ...line } = ing;
+    out[out.length - 1].ingredients.push(original !== undefined ? original : ing.item != null ? String(ing.item) : line);
+  }
+  return out;
+}
+
+// Only the changed fields, as database columns.
+function editToColumns(changes, row) {
+  const col = {};
+  for (const [f, v] of Object.entries(changes)) {
+    if (f === 'name') col.name = v;
+    else if (f === 'description') col.subtitle = v || null;
+    else if (f === 'mealTypes') { col.meal_types = v; col.meal_type = v[0] || 'dinner'; }
+    else if (f === 'proteinSource') col.protein_source = v || null;
+    else if (f === 'cuisine') col.cuisine = v;
+    else if (f === 'carbType') col.carb_type = v || 'none';
+    else if (f === 'cravings') {
+      col.craving_tags = v;
+      // mapSupabaseToApp() also reads cravings out of `tags`, which would bring back a removed one.
+      if (row.tags?.some(t => ALL_CRAVINGS.includes(t))) col.tags = row.tags.filter(t => !ALL_CRAVINGS.includes(t));
+    }
+    else if (f === 'servings') col.serves = parseInt(v) || null;
+    else if (f === 'prepTime') col.prep_cook_time = v || null;
+    else if (f === 'costTier') col.cost_tier = v ? String(v) : null;
+    else if (f === 'instagramUrl') col.creator_handle = sourceHandle(v);
+    else if (f === 'notes') col.notes = v || null;
+    // An empty list never blanks out stored content (see the hollow recipes in CLAUDE.md).
+    else if (f === 'ingredients') { if (v?.length) col.ingredient_sections = buildIngredientSections(v, row.ingredient_sections); }
+    else if (f === 'method') { if (v?.length) col.method_steps = v; }
+    else if (f === 'tips') col.tips = v || null;
+    else if (f === 'storage') col.storage = v || null;
+    else if (f === 'nutrition') Object.assign(col, { calories: v?.kcal ?? null, protein_g: v?.protein ?? null, carbs_g: v?.carbs ?? null, fat_g: v?.fat ?? null });
+  }
+  return col;
+}
+
+// Put an online row in place as the current copy, in memory and in the spare.
+function takeOnlineRow(row) {
+  const mapped = mapSupabaseToApp(row);
+  populateFullDataFromRow(row);
+  cloudRecipeIds.add(row.id);
+  cloudCopies.set(row.id, recipeSnapshot(mapped, RECIPE_FULL_DATA[row.id]));
+  const r = recipes.find(x => x.id === row.id);
+  if (r) Object.assign(r, mapped);
+  showWaitingEdit(row.id);
+  _onlineWrites++;
+  const list = readStore('ds_recipe_cache', []).filter(x => x.id !== row.id);
+  const full = readStore('ds_recipe_cache_full', {});
+  list.push(mapped);
+  full[row.id] = fullDataFromRow(row);
+  saveLibraryCache(list, full);
+}
+
+function saveLibraryCache(list, full) {
+  try {
+    localStorage.setItem('ds_recipe_cache', JSON.stringify(list));
+    localStorage.setItem('ds_recipe_cache_full', JSON.stringify(full));
+  } catch(e) { console.warn('[Daily Shuffle] No room for the offline recipe copy:', e.message); }
+}
+
+// Show an edit that isn't online yet on top of the online copy.
+function showWaitingEdit(id) {
+  const edit = recipeEdits[id], r = recipes.find(x => x.id === id);
+  if (!edit || !r) return;
+  const fd = RECIPE_FULL_DATA[id] || (RECIPE_FULL_DATA[id] = {});
+  for (const [f, v] of Object.entries(edit.changes)) (FULL_DATA_FIELDS.has(f) ? fd : r)[f] = v;
+  if (edit.changes.ingredients) delete fd.costPerPortionComputed;
+}
+
+// Keep an edit on this device until it is confirmed online. Follow with sendEdit().
+function queueEdit(id, changes, online = cloudCopies.get(id)) {
+  const edit = recipeEdits[id] || (recipeEdits[id] = { base: {}, changes: {} });
+  for (const [f, v] of Object.entries(changes)) {
+    if (!(f in edit.changes)) edit.base[f] = online?.[f];
+    edit.changes[f] = v;
+  }
+  return saveRecipeStores();
+}
+
+// Changes where the online recipe has moved on since, to something else.
+function conflictingFields(edit, online) {
+  return Object.keys(edit.changes).filter(f => !sameField(f, online?.[f], edit.base[f]) && !sameField(f, online?.[f], edit.changes[f]));
+}
+
+// One at a time, so two saves of the same recipe can't cross.
+// Resolves to 'saved', 'failed' (kept, will retry), 'conflict' or 'gone'.
+let _sendChain = Promise.resolve();
+function sendEdit(id) {
+  return _sendChain = _sendChain.then(() => _sendEdit(id)).catch(err => {
+    console.warn('[Daily Shuffle] Recipe save failed:', err.message);
+    return 'failed';
+  });
+}
+async function _sendEdit(id) {
+  const edit = recipeEdits[id];
+  if (!edit) return 'saved';
+  const url = `${RECIPE_LIB_URL}/rest/v1/recipes?id=eq.${id}`;
+  const options = () => ({ headers: { ...RECIPE_LIB_HEADERS, 'Prefer': 'return=representation' }, signal: AbortSignal.timeout?.(20000) });
+
+  const got = await fetch(`${url}&select=*`, options());
+  if (!got.ok) throw new Error(`HTTP ${got.status}`);
+  const [row] = await got.json();
+  if (!row) { setAsideRemoved(id); return 'gone'; }
+  const online = recipeSnapshot(mapSupabaseToApp(row), fullDataFromRow(row));
+  if (conflictingFields(edit, online).length) {
+    edit.conflict = true;
+    takeOnlineRow(row);
+    saveRecipeStores();
+    return 'conflict';
+  }
+  const sent = { ...edit.changes };
+  // updated_at makes this a no-op if another device saved since the read above.
+  // The rows come back because a save that matches nothing still answers 200.
+  const res = await fetch(`${url}&updated_at=eq.${encodeURIComponent(row.updated_at)}`, {
+    ...options(), method: 'PATCH',
+    body: JSON.stringify({ ...editToColumns(sent, row), updated_at: new Date().toISOString() }),
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const [saved] = await res.json();
+  if (!saved) throw new Error('the recipe changed while saving');
+
+  // Anything edited again while this was on its way stays queued.
+  const after = recipeSnapshot(mapSupabaseToApp(saved), fullDataFromRow(saved));
+  for (const f of Object.keys(sent)) {
+    if (edit.changes[f] === sent[f]) { delete edit.changes[f]; delete edit.base[f]; }
+    else edit.base[f] = after[f];
+  }
+  delete edit.conflict;
+  if (!Object.keys(edit.changes).length) delete recipeEdits[id];
+  takeOnlineRow(saved);
+  saveRecipeStores();
+  if (typeof _trkRecipeCache !== 'undefined') _trkRecipeCache = null; // the Tracker refetches macros
+  return 'saved';
+}
+
+const waitingDeletes = () => Object.keys(deletedRecipes).filter(id => !deletedRecipes[id].online);
+
+async function sendWaitingEdits() {
+  for (const id of Object.keys(recipeEdits)) if (!recipeEdits[id]?.conflict) await sendEdit(id);
+  for (const id of waitingDeletes()) await sendDelete(id);
+}
+
+// Row security refuses a plain PATCH to import_status, so a database function does
+// it. It can only switch ready ↔ deleted, and the row is kept. Returns the status
+// the recipe ends up with, or null if there is no such recipe.
+async function setDeletedOnline(id, deleted) {
+  const res = await fetch(`${RECIPE_LIB_URL}/rest/v1/rpc/set_recipe_deleted`, {
+    method: 'POST', headers: RECIPE_LIB_HEADERS,
+    body: JSON.stringify({ recipe_id: id, deleted }),
+    signal: AbortSignal.timeout?.(20000),
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json();
+}
+
+// Shares the queue with sendEdit(), so a delete can't cross a save. True once it is deleted online.
+function sendDelete(id) {
+  const run = _sendChain.then(async () => {
+    if (!deletedRecipes[id]) return false; // put back while this was waiting
+    if (recipeEdits[id] && !recipeEdits[id].conflict) await _sendEdit(id); // so putting it back includes the edit
+    const status = await setDeletedOnline(id, true);
+    if (status !== 'deleted' && status !== null) throw new Error(`still ${status}`);
+    deletedRecipes[id].online = true;
+    delete recipeEdits[id];
+    delete recipeChoices[id];
+    delete removedRecipes[id];
+    forgetRecipe(id);
+    saveRecipeStores();
+    hiddenRecipes.delete(id);
+    saveHiddenRecipes();
+    if (typeof _trkRecipeCache !== 'undefined') _trkRecipeCache = null;
+    return true;
+  }).catch(err => { console.warn('[Daily Shuffle] Delete failed:', err.message); return false; });
+  _sendChain = run;
+  return run;
+}
+
+// Take a recipe out of the app and its offline copy.
+function forgetRecipe(id) {
+  recipes = recipes.filter(x => x.id !== id);
+  cloudRecipeIds.delete(id);
+  cloudCopies.delete(id);
+  _onlineWrites++;
+  const full = readStore('ds_recipe_cache_full', {});
+  delete full[id];
+  saveLibraryCache(readStore('ds_recipe_cache', []).filter(x => x.id !== id), full);
+  saveCustom();
+}
+
+// Deleted here by an older version, which never managed to delete anything online.
+const hiddenButOnline = () => [...hiddenRecipes].filter(id => cloudRecipeIds.has(id) && !deletedRecipes[id]);
+
+async function deleteHiddenOnline() {
+  const ids = hiddenButOnline();
+  if (!confirm(`Delete ${ids.length === 1 ? 'this recipe' : `all ${ids.length}`} from your online library too? You can put them back from Settings on this device.`)) return;
+  for (const id of ids) deletedRecipes[id] = { name: getRecipeById(id)?.name || 'Unnamed recipe', online: false };
+  saveRecipeStores();
+  for (const id of ids) await sendDelete(id);
+  renderRecipes();
+  renderCloudBanner();
+  if (waitingDeletes().length) showToast('⚠ Not all deleted online yet. The app will try again later');
+}
+
+async function putBackRecipe(id) {
+  const run = _sendChain.then(async () => {
+    if (deletedRecipes[id]?.online) {
+      const status = await setDeletedOnline(id, false);
+      if (status !== 'ready') throw new Error(`status ${status}`);
+    }
+    delete deletedRecipes[id];
+    saveRecipeStores();
+    hiddenRecipes.delete(id);
+    saveHiddenRecipes();
+    return true;
+  }).catch(err => { console.warn('[Daily Shuffle] Put back failed:', err.message); return false; });
+  _sendChain = run;
+  const ok = await run;
+  if (ok && !cloudRecipeIds.has(id)) await refreshLibrary();
+  renderRecipes();
+  renderCloudBanner();
+  renderDeletedList();
+  showToast(ok ? 'Recipe put back ✓' : '⚠ Couldn’t put it back just now. Nothing was lost, so please try again later');
+}
+
+function renderDeletedList() {
+  const el = document.getElementById('deletedList'); if (!el) return;
+  const rows = [...Object.entries(deletedRecipes).map(([id, x]) => [id, x.name, x.online ? '' : ' (not deleted online yet)']),
+    ...hiddenButOnline().map(id => [id, getRecipeById(id).name, ' (still online)'])];
+  el.innerHTML = rows.map(([id, name, note]) => `<div class="review-field" data-deleted="${id}">${trkEsc(name)}${note} <button class="btn-library" onclick="putBackRecipe('${id}')">Put back</button></div>`).join('')
+    || '<p style="font-size:12px;color:var(--text3)">None.</p>';
+}
+
+// A recipe that is no longer online stops being shown, with its copy kept aside
+// until she says otherwise. Never uploaded by itself.
+function setAsideRemoved(id, name, recipe, full) {
+  const r = recipes.find(x => x.id === id);
+  recipe = recipe || r || {};
+  removedRecipes[id] = { name: name || recipe.name || 'Unnamed recipe', recipe: { ...recipe }, full: { ...(full || RECIPE_FULL_DATA[id]) } };
+  const wasEdit = recipeEdits[id], wasChoice = recipeChoices[id];
+  delete recipeEdits[id];
+  delete recipeChoices[id];
+  if (!saveRecipeStores()) { // no room for the copy, so don't take the recipe away
+    delete removedRecipes[id];
+    if (wasEdit) recipeEdits[id] = wasEdit;
+    if (wasChoice) recipeChoices[id] = wasChoice;
+    return false;
+  }
+  forgetRecipe(id);
+  return true;
+}
+
+// Copies from before 2027-01, when this device's version always won, plus any
+// brought back by an old backup. Same as online: cleared. Different: a choice.
+function compareOldCopies(missingIsRemoved) {
+  const overrides = readStore('ds_overrides', {}), nutrition = readStore('ds_nutrition', {});
+  const ids = [...new Set([...Object.keys(overrides), ...Object.keys(nutrition)])].filter(id => _UUID_RE.test(id));
+  if (!ids.length) return;
+  const done = [], before = JSON.stringify([recipeEdits, recipeChoices]);
+  for (const id of ids) {
+    const old = overrides[id] || {}, online = cloudCopies.get(id);
+    if (!online) {
+      if (!missingIsRemoved) continue;
+      if (!overrides[id] || removedRecipes[id] || setAsideRemoved(id, old.name, { ...old, id }, old)) done.push(id);
+      continue;
+    }
+    // The online figures were already the ones shown, so macros only matter where online has none.
+    const copy = { ...old, nutrition: online.nutrition ? null : nutrition[id]?.nutrition };
+    if (!copy.mealTypes?.length && old.mealType) copy.mealTypes = [old.mealType];
+    const diff = differingFields(copy, online);
+    // Tips and storage had no online column before, so there is nothing to choose between.
+    const unseen = {};
+    for (const f of ['tips', 'storage']) if (diff[f] && !online[f]) { unseen[f] = diff[f]; delete diff[f]; }
+    if (Object.keys(unseen).length) {
+      const edit = recipeEdits[id] || (recipeEdits[id] = { base: {}, changes: {} });
+      for (const f of Object.keys(unseen)) if (!(f in edit.changes)) { edit.changes[f] = unseen[f]; edit.base[f] = online[f]; }
+    }
+    if (Object.keys(diff).length) recipeChoices[id] = { ...recipeChoices[id], ...diff };
+    done.push(id);
+  }
+  if (!saveRecipeStores()) { [recipeEdits, recipeChoices] = JSON.parse(before); return; }
+  for (const id of done) { delete overrides[id]; delete nutrition[id]; }
+  try {
+    localStorage.setItem('ds_overrides', JSON.stringify(overrides));
+    localStorage.setItem('ds_nutrition', JSON.stringify(nutrition));
+  } catch(e) {}
+}
+
+function dropOverride(id) {
+  const overrides = readStore('ds_overrides', {});
+  delete overrides[id];
+  try { localStorage.setItem('ds_overrides', JSON.stringify(overrides)); } catch(e) {}
+}
+
+// Something here predates the online copy winning, so don't wait for the 30-minute refresh.
+function hasOldCopies() {
+  return Object.keys(readStore('ds_overrides', {})).some(id => _UUID_RE.test(id))
+    || recipes.some(r => _UUID_RE.test(r.id) && !cloudRecipeIds.has(r.id));
+}
+
+// Fetch the library and make it what this device shows. False if it couldn't be fetched.
+async function refreshLibrary() {
+  let rows, writes;
+  do {
+    writes = _onlineWrites;
+    rows = await fetchCloudRows();
+    if (!rows) return false;
+  } while (writes !== _onlineWrites); // a save finished meanwhile: these rows may predate it
+
+  // A list that has suddenly halved is more likely a fault than 150 deletions.
+  const missingIsRemoved = rows.length >= cloudCopies.size / 2;
+  const leftovers = recipes.filter(r => !rows.some(row => row.id === r.id));
+  const mapped = rows.map(mapSupabaseToApp), full = {};
+  cloudRecipeIds.clear();
+  cloudCopies.clear();
+  rows.forEach((row, i) => {
+    populateFullDataFromRow(row);
+    full[row.id] = fullDataFromRow(row);
+    cloudRecipeIds.add(row.id);
+    cloudCopies.set(row.id, recipeSnapshot(mapped[i], full[row.id]));
+  });
+  saveLibraryCache(mapped, full);
+  try { localStorage.setItem('ds_recipe_cache_at', new Date().toISOString()); } catch(e) {}
+  recipes = [...mapped, ...leftovers];
+
+  // A uuid is only ever given out by the database, so a leftover with one was
+  // deleted online. Treating it as "custom" is how deleted recipes used to return.
+  if (missingIsRemoved) for (const r of leftovers) if (_UUID_RE.test(r.id)) setAsideRemoved(r.id);
+  compareOldCopies(missingIsRemoved);
+
+  for (const id of Object.keys(recipeChoices)) {
+    const diff = cloudCopies.has(id) ? differingFields(recipeChoices[id], cloudCopies.get(id)) : recipeChoices[id];
+    if (Object.keys(diff).length) recipeChoices[id] = diff; else delete recipeChoices[id];
+  }
+  for (const [id, edit] of Object.entries(recipeEdits)) {
+    if (cloudCopies.has(id)) edit.conflict = conflictingFields(edit, cloudCopies.get(id)).length > 0;
+  }
+  for (const id of Object.keys(deletedRecipes)) {
+    if (deletedRecipes[id].online && cloudCopies.has(id)) delete deletedRecipes[id]; // put back elsewhere
+  }
+  saveRecipeStores();
+  applyOverrides(recipes);
+  Object.keys(recipeEdits).forEach(showWaitingEdit);
+  saveCustom();
+  renderRecipes();
+  renderCloudBanner();
+  return true;
+}
+
+// ── the banner and the "choose" list ────────────────────────────────────────
+const deviceOnlyRecipes = () => recipes.filter(r => typeof r.id === 'number' && r.id !== 0);
+const sameNameOnline = r => r.uploadSeparately ? null
+  : recipes.find(x => cloudRecipeIds.has(x.id) && x.name.trim().toLowerCase() === String(r.name).trim().toLowerCase());
+
+function recipesToChoose() {
+  return [
+    ...Object.keys(recipeEdits).filter(id => recipeEdits[id].conflict).map(id => {
+      const fields = conflictingFields(recipeEdits[id], cloudCopies.get(id));
+      return { kind: 'edit', id, changes: Object.fromEntries(fields.map(f => [f, recipeEdits[id].changes[f]])) };
+    }),
+    // No point choosing between versions of a recipe she deleted; it's asked if she puts it back.
+    ...Object.keys(recipeChoices).filter(id => !hiddenRecipes.has(id)).map(id => ({ kind: 'old', id, changes: recipeChoices[id] })),
+    ...deviceOnlyRecipes().filter(sameNameOnline).map(r => {
+      const twin = sameNameOnline(r).id;
+      return { kind: 'twin', id: String(r.id), twin, changes: differingFields(recipeSnapshot(r, RECIPE_FULL_DATA[r.id]), cloudCopies.get(twin)) };
+    }),
+  ];
+}
+
+function renderCloudBanner() {
+  const el = document.getElementById('cloudBanner'); if (!el) return;
+  const choose = recipesToChoose().length, removed = Object.keys(removedRecipes).length;
+  const waiting = Object.values(recipeEdits).filter(e => !e.conflict).length + deviceOnlyRecipes().filter(r => !sameNameOnline(r)).length;
+  const say = [];
+  if (choose) say.push(`${choose} recipe${choose === 1 ? ' has' : 's have'} two versions: choose which to keep.`);
+  if (removed) say.push(`${removed} recipe${removed === 1 ? ' is' : 's are'} no longer online.`);
+  const hidden = hiddenButOnline().length, deleting = waitingDeletes().length;
+  if (hidden) say.push(`${hidden} recipe${hidden === 1 ? '' : 's'} you deleted here ${hidden === 1 ? 'is' : 'are'} still online.`);
+  if (deleting) say.push(`${deleting} recipe${deleting === 1 ? ' is' : 's are'} waiting to be deleted online.`);
+  if (waiting) say.push(`${waiting} recipe${waiting === 1 ? ' is' : 's are'} saved on this device only, and not online yet.`);
+  el.style.display = say.length ? 'flex' : 'none';
+  el.innerHTML = say.length ? `<span>${say.join(' ')}</span>`
+    + (choose || removed || hidden ? '<button class="btn-library" onclick="openRecipeReview()">Have a look</button>' : '')
+    + (waiting || deleting ? '<button class="btn-library" onclick="syncRecipesNow()">Try again now</button>' : '') : '';
+  if (document.getElementById('reviewOverlay').classList.contains('open')) renderRecipeReview();
+}
+
+function fieldText(f, v) {
+  if (comparable(f, v) === comparable(f, undefined)) return '(nothing)';
+  if (f === 'nutrition') return `${v.kcal} kcal, ${v.protein} g protein, ${v.carbs} g carbs, ${v.fat} g fat`;
+  if (Array.isArray(v)) return v.join(', ');
+  return String(v);
+}
+
+function renderRecipeReview() {
+  const items = recipesToChoose(), removed = Object.entries(removedRecipes), hidden = hiddenButOnline();
+  const lists = (title, lines) => lines.length ? `<i>${title}</i>${lines.map(l => `<div>• ${trkEsc(l)}</div>`).join('')}` : '';
+  const fieldHtml = (f, online, here) => {
+    let body;
+    if (f === 'ingredients' || f === 'method') {
+      const key = f === 'method' ? x => String(x).trim() : ingredientLineKey, text = f === 'method' ? String : ingredientLineText;
+      const a = online || [], b = here || [], ka = new Set(a.map(key)), kb = new Set(b.map(key));
+      body = lists('Only online', a.filter(x => !kb.has(key(x))).map(text)) + lists('Only on this device', b.filter(x => !ka.has(key(x))).map(text))
+        || 'The same lines, in a different order or under different headings';
+    } else body = `<div><i>Online:</i> ${trkEsc(fieldText(f, online))}</div><div><i>This device:</i> ${trkEsc(fieldText(f, here))}</div>`;
+    return `<div class="review-field"><b>${RECIPE_FIELDS[f]}</b>${body}</div>`;
+  };
+  const why = {
+    edit: 'You edited this here, and it was also changed online.',
+    old: '',
+    twin: 'This device has a recipe that was never uploaded, with the same name as one online.',
+  };
+  document.getElementById('reviewBody').innerHTML = `
+    <h3>Recipes to check</h3>
+    ${items.length ? `<p>These differ between this device and online. The app never recorded which is newer, so please go by what they say. You can stop and come back at any time.</p>` : ''}
+    ${items.length > 1 ? `<div style="margin-bottom:16px"><button class="btn-library" onclick="keepAllOnline()">Keep online for all ${items.length}</button></div>` : ''}
+    ${items.map(it => {
+      const online = cloudCopies.get(it.twin || it.id) || {};
+      return `<div class="review-item" data-id="${it.id}"><h4>${trkEsc(online.name || it.changes.name)}</h4>
+        ${why[it.kind] ? `<p style="margin-bottom:8px">${why[it.kind]}</p>` : ''}
+        ${Object.keys(it.changes).map(f => fieldHtml(f, online[f], it.changes[f])).join('')}
+        <div class="review-actions">
+          <button class="btn-library" onclick="chooseCopy('${it.kind}','${it.id}','online')">Keep online</button>
+          <button class="btn-library" onclick="chooseCopy('${it.kind}','${it.id}','device')">${it.kind === 'twin' ? 'Keep both' : 'Keep this device’s'}</button>
+        </div></div>`;
+    }).join('')}
+    ${removed.length ? `<div class="review-item"><h4>No longer online</h4>
+      <p>These were on this device but aren’t in your online library, usually because you deleted them. They’ve been taken out of the app here too. To leave them out, press OK.</p>
+      ${removed.map(([id, x]) => `<div class="review-field" data-removed="${id}">${trkEsc(x.name)} <button class="btn-library" onclick="addBackRemoved('${id}')">Add back</button></div>`).join('')}
+      <div class="review-actions"><button class="btn-library" onclick="dismissRemoved()">OK, leave them out</button></div></div>` : ''}
+    ${hidden.length ? `<div class="review-item"><h4>Deleted here, but still online</h4>
+      <p>You deleted these on this device, but an old fault meant they never left your online library.</p>
+      ${hidden.map(id => `<div class="review-field">${trkEsc(getRecipeById(id).name)} <button class="btn-library" onclick="putBackRecipe('${id}')">Put back</button></div>`).join('')}
+      <div class="review-actions"><button class="btn-library" onclick="deleteHiddenOnline()">Delete ${hidden.length === 1 ? 'it' : `all ${hidden.length}`} online too</button></div></div>` : ''}
+    ${!items.length && !removed.length && !hidden.length ? '<p>All done. This device matches your online recipes.</p>' : ''}`;
+}
+function openRecipeReview() { closeSettings(); document.getElementById('reviewOverlay').classList.add('open'); renderRecipeReview(); }
+function closeRecipeReview() { document.getElementById('reviewOverlay').classList.remove('open'); }
+
+async function chooseCopy(kind, id, keep) {
+  const item = recipesToChoose().find(x => x.kind === kind && x.id === id);
+  if (!item) return;
+  const online = cloudCopies.get(id);
+  let send = false;
+  if (kind === 'twin') {
+    const r = getRecipeById(id);
+    if (keep === 'device') { r.uploadSeparately = true; saveCustom(); await syncLocalRecipes(); }
+    else { promoteLocalRecipe(r, item.twin); recipes = recipes.filter(x => x !== r); saveCustom(); saveFavourites(); }
+  } else if (kind === 'old') {
+    delete recipeChoices[id];
+    if (keep === 'device') { queueEdit(id, item.changes, online); send = true; }
+  } else {
+    const edit = recipeEdits[id];
+    for (const f of Object.keys(item.changes)) {
+      if (keep === 'device') edit.base[f] = online?.[f]; // chosen over this exact online version
+      else {
+        delete edit.changes[f]; delete edit.base[f];
+        const r = getRecipeById(id);
+        (FULL_DATA_FIELDS.has(f) ? RECIPE_FULL_DATA[id] : r)[f] = online?.[f];
+        if (f === 'ingredients') delete RECIPE_FULL_DATA[id].costPerPortionComputed;
+      }
+    }
+    delete edit.conflict;
+    if (Object.keys(edit.changes).length) send = true; else delete recipeEdits[id];
+  }
+  saveRecipeStores();
+  showWaitingEdit(id);
+  renderRecipes();
+  renderCloudBanner();
+  if (send) {
+    const result = await sendEdit(id);
+    renderRecipes();
+    renderCloudBanner();
+    if (result === 'failed') showToast('⚠ Your choice is kept, but not online yet. It will be sent later');
+  }
+}
+
+async function keepAllOnline() {
+  const items = recipesToChoose();
+  if (!confirm(`Keep the online version of all ${items.length}? This device’s versions of them will be discarded.`)) return;
+  recipeChoices = {}; // these were never applied, so dropping them is all there is to do
+  saveRecipeStores();
+  for (const it of items) if (it.kind !== 'old') await chooseCopy(it.kind, it.id, 'online');
+  renderCloudBanner();
+}
+
+async function addBackRemoved(id) {
+  const x = removedRecipes[id]; if (!x) return;
+  // Usually it was deleted in the app, so the online row still exists: bring that back
+  // rather than upload a second one. Anything this copy says differently is a choice.
+  let status;
+  try { status = await setDeletedOnline(id, false); }
+  catch(e) { showToast('⚠ Couldn’t add it back just now. It’s still on the list'); return; }
+  if (status !== null) {
+    if (status !== 'ready') { showToast('⚠ This one is online but still marked for review, so it can’t be shown yet'); return; }
+    recipeChoices[id] = recipeSnapshot(x.recipe, x.full); // refreshLibrary() trims it to what differs
+    delete removedRecipes[id];
+    saveRecipeStores();
+    await refreshLibrary();
+    return;
+  }
+  const r = { ...x.recipe, id: Date.now(), name: x.name };
+  for (const f of FULL_DATA_FIELDS) delete r[f];
+  recipes.push(r);
+  RECIPE_FULL_DATA[r.id] = { ...x.full };
+  saveCustom(); saveOverrides(); saveNutrition();
+  delete removedRecipes[id];
+  saveRecipeStores();
+  await syncLocalRecipes();
+  renderRecipes();
+  renderCloudBanner();
+}
+function dismissRemoved() {
+  removedRecipes = {};
+  saveRecipeStores();
+  renderCloudBanner();
+}
+
 // ─── APP STATE ────────────────────────────────────────────────────────────────
-// Apply saved overrides (metadata + full data) to a list of recipe objects.
-// Called at boot AND after the background cloud refresh replaces `recipes` —
-// a locally-saved edit must always win over whatever Supabase just returned,
-// otherwise a cloud row that never received a PATCH (see patchRecipeToLibrary's
-// cloudRecipeIds gate) silently reverts the edit on the next stale-cache reload.
+// Fills in recipes from ds_overrides. Since 2027-01 that store only holds recipes
+// that exist on this device alone. Entries for online recipes are copies from
+// before then: compareOldCopies() moves them out on the first successful refresh,
+// and until it has run (no signal yet) they still show, so no edit vanishes.
 function applyOverrides(list) {
   try {
     const ov = localStorage.getItem('ds_overrides');
@@ -1668,7 +2308,10 @@ function applyOverrides(list) {
 
 // Load from localStorage cache immediately (offline-first), refresh in background
 const _cachedCloudRecipes = loadCachedRecipes();
-for (const r of _cachedCloudRecipes) cloudRecipeIds.add(r.id);
+for (const r of _cachedCloudRecipes) {
+  cloudRecipeIds.add(r.id);
+  cloudCopies.set(r.id, recipeSnapshot(r, RECIPE_FULL_DATA[r.id]));
+}
 let recipes = [..._cachedCloudRecipes];
 try {
   const saved = localStorage.getItem('ds_custom_recipes');
@@ -1680,6 +2323,7 @@ try {
 } catch(e) {}
 
 applyOverrides(recipes);
+Object.keys(recipeEdits).forEach(showWaitingEdit);
 
 // ─── SCHEMA MIGRATION ────────────────────────────────────────────────────────
 // Idempotent: brings cached/loaded recipes onto the new shape on every boot.
@@ -1826,6 +2470,7 @@ function saveOverrides() {
   try {
     const existing = JSON.parse(localStorage.getItem('ds_overrides')||'{}');
     for (const r of recipes) {
+      if (isCloudRecipeId(r.id)) continue; // online recipes: see queueEdit()
       const fd = RECIPE_FULL_DATA[r.id] || {};
       existing[r.id] = {
         name: r.name,
@@ -1856,38 +2501,30 @@ function saveOverrides() {
 async function deleteRecipe(id) {
   const r = getRecipeById(id); if (!r) return;
   const isCloudRecipe = cloudRecipeIds.has(id);
-  if (!confirm(`Delete "${r.name}"?${isCloudRecipe ? '\n\nThis is a library recipe — it will be hidden. You can restore it from Settings.' : ''}`)) return;
+  if (!confirm(`Delete "${r.name}"?${isCloudRecipe ? '\n\nIt will go from your online library and all your devices. You can put it back from Settings on this device.' : ''}`)) return;
   if (isCloudRecipe) {
-    // Hide locally immediately; soft-delete in Supabase in the background
     hiddenRecipes.add(id);
     saveHiddenRecipes();
-    fetch(`${RECIPE_LIB_URL}/rest/v1/recipes?id=eq.${id}`, {
-      method: 'PATCH',
-      headers: RECIPE_LIB_HEADERS,
-      body: JSON.stringify({ import_status: 'deleted' })
-    }).catch(err => console.warn('[Daily Shuffle] Soft-delete failed:', err.message));
+    deletedRecipes[id] = { name: r.name, online: false };
+    saveRecipeStores();
+    closeModal();
+    renderRecipes();
+    const ok = await sendDelete(id);
+    renderRecipes();
+    renderCloudBanner();
+    showToast(ok ? 'Recipe deleted ✓' : '⚠ Hidden here, but not deleted online yet. The app will try again later');
+    return;
   } else {
-    // Custom recipe: remove locally and delete from Supabase
-    recipes = recipes.filter(x => x.id !== id);
+    // Only on this device, so there is no online row to delete.
+    recipes = recipes.filter(x => String(x.id) !== String(id));
     delete RECIPE_FULL_DATA[id];
+    dropOverride(id);
     saveCustom();
-    fetch(`${RECIPE_LIB_URL}/rest/v1/recipes?id=eq.${id}`, {
-      method: 'DELETE',
-      headers: RECIPE_LIB_HEADERS,
-    }).catch(err => console.warn('[Daily Shuffle] Recipe delete failed:', err.message));
   }
   closeModal();
   renderRecipes();
   showToast('Recipe deleted.');
 }
-function restoreHiddenRecipes() {
-  hiddenRecipes.clear();
-  saveHiddenRecipes();
-  renderRecipes();
-  const n = document.getElementById('restoreNotice');
-  if (n) { n.style.display='inline'; setTimeout(()=>n.style.display='none', 2500); }
-}
-
 // ─── BACKUP / RESTORE ────────────────────────────────────────────────────────
 // A backup is a verbatim copy of every ds_* value on this device, so state added
 // later is covered without touching this code. Only BACKUP_EXCLUDED stays out.
@@ -2091,6 +2728,7 @@ try {
   if(nutSaved) {
     const nutData = JSON.parse(nutSaved);
     for(const [id, data] of Object.entries(nutData)) {
+      if (isCloudRecipeId(id)) continue; // the online figures are the real ones
       const numId = Number(id);
       if(!RECIPE_FULL_DATA[numId]) RECIPE_FULL_DATA[numId] = {};
       if(data.nutrition) RECIPE_FULL_DATA[numId].nutrition = data.nutrition;
@@ -2519,6 +3157,7 @@ function renderCostHtml(cost, scale=1) {
 // always pass ids as strings, so look up loosely by string — otherwise edit /
 // delete / estimate silently no-op on those recipes.
 function getRecipeById(id) {
+  id = _promotedIds[id] || id; // uploaded while its page was open
   return recipes.find(x => String(x.id) === String(id)) || null;
 }
 
@@ -2700,6 +3339,7 @@ let _editorMealTypes = new Set();
 let _editorCravings  = new Set();
 let _editorIngredients = []; // [{type:'group'|'item', text:''}]
 let _editorMethod = [];      // ['step text', ...]
+let _editorStart = null;
 
 function openTagEditor(id) {
   const r = getRecipeById(id); if (!r) return;
@@ -2717,8 +3357,8 @@ function openTagEditor(id) {
       lastGroup = ing.group;
     }
     const itm = ing.item != null
-      ? (() => { const p = parseQty(ing.item); return { qty: p.qty ?? '', unit: p.unit || 'g', name: p.name || ing.item, note: p.note || '' }; })()
-      : { qty: ing.qty ?? '', unit: ing.unit || 'g', name: ing.name || '', note: ing.note || '' };
+      ? (() => { const p = parseQty(ing.item); return { qty: p.qty ?? '', unit: p.unit || '', name: p.name || ing.item, note: p.note || '' }; })()
+      : { qty: ing.qty ?? '', unit: ing.unit || '', name: ing.name || '', note: ing.note || '' };
     _editorIngredients.push({ type: 'item', ...itm });
   }
   _editorMethod = [...(fd.method || [])];
@@ -2758,9 +3398,9 @@ function openTagEditor(id) {
           <label>Cost tier <span style="font-weight:400;color:var(--text3);font-size:10px">(fallback)</span></label>
           <select class="edit-meta-select" id="edit-costTier">
             <option value="" ${!r.costTier?'selected':''}>None</option>
-            <option value="1" ${r.costTier===1?'selected':''}>£</option>
-            <option value="2" ${r.costTier===2?'selected':''}>££</option>
-            <option value="3" ${r.costTier===3?'selected':''}>£££</option>
+            <option value="1" ${String(r.costTier)==='1'?'selected':''}>£</option>
+            <option value="2" ${String(r.costTier)==='2'?'selected':''}>££</option>
+            <option value="3" ${String(r.costTier)==='3'?'selected':''}>£££</option>
           </select>
         </div>
       </div>
@@ -2860,6 +3500,8 @@ function openTagEditor(id) {
   renderEditorCravings();
   renderEditorIngredients();
   renderEditorMethod();
+  // What the form held when it opened, and the online copy it was based on.
+  _editorStart = { form: readEditor(), online: cloudCopies.get(r.id) };
 }
 
 function renderEditorMealTypes() {
@@ -2889,7 +3531,9 @@ function toggleEditorCraving(val, el) {
 // ── Ingredient editor helpers ─────────────────────────────────────────────────
 function renderEditorIngredients() {
   const el = document.getElementById('editor-ingredients-list'); if (!el) return;
-  const unitOpts = ['g','ml','each','kg','l','cup','tbsp','tsp','oz','lb'];
+  // A line with no unit ("2 avocados") shows a blank one, and a unit that isn't
+  // listed is added for its own row. Defaulting to g turned both into grams.
+  const unitOpts = ['','g','ml','each','kg','l','cup','tbsp','tsp','oz','lb'];
   el.innerHTML = _editorIngredients.map((row, i) => {
     if (row.type === 'group') {
       return `<div class="edit-list-row">
@@ -2902,7 +3546,7 @@ function renderEditorIngredients() {
       <input type="number" step="any" placeholder="Qty" value="${row.qty||''}"
         oninput="_editorIngredients[${i}].qty=this.value" style="width:52px;flex:none" class="edit-list-input">
       <select class="edit-list-input" style="width:60px;flex:none" onchange="_editorIngredients[${i}].unit=this.value">
-        ${unitOpts.map(u=>`<option value="${u}"${(row.unit||'g')===u?' selected':''}>${u}</option>`).join('')}
+        ${[...new Set([...unitOpts, row.unit||''])].map(u=>`<option value="${u}"${(row.unit||'')===u?' selected':''}>${u||'–'}</option>`).join('')}
       </select>
       <input placeholder="Name" value="${(row.name||'').replace(/"/g,'&quot;')}"
         oninput="_editorIngredients[${i}].name=this.value" style="flex:2;min-width:80px" class="edit-list-input">
@@ -2959,271 +3603,121 @@ function removeEditorStep(idx) {
   renderEditorMethod();
 }
 
-function saveRecipeEdits(id) {
-  const r = getRecipeById(id); if (!r) return;
+// Everything the recipe editor currently holds, in the app's own field names.
+function readEditor() {
+  const val = id => (document.getElementById(id)?.value || '').trim();
+  const ingredients = [];
+  let currentGroup = null;
+  for (const row of _editorIngredients) {
+    if (row.type === 'group') { currentGroup = row.text?.trim() || null; continue; }
+    const name = (row.name || row.text || '').trim();
+    if (!name) continue;
+    ingredients.push({
+      group: currentGroup || undefined,
+      qty:   (row.qty !== '' && row.qty != null) ? parseFloat(row.qty) : null,
+      unit:  row.unit || null,
+      name,
+      note:  row.note?.trim() || null,
+    });
+  }
+  return {
+    name: val('edit-name'),
+    description: val('edit-description'),
+    mealTypes: [..._editorMealTypes],
+    proteinSource: val('edit-protein'),
+    cuisine: val('edit-cuisine'),
+    carbType: val('edit-carbType') || 'none',
+    servings: parseInt(val('edit-servings')) || null,
+    prepTime: val('edit-prepTime'),
+    costTier: val('edit-costTier'),
+    notes: val('edit-notes'),
+    instagramUrl: val('edit-instagramUrl'),
+    cravings: [..._editorCravings],
+    ingredients,
+    method: _editorMethod.map(s => s.trim()).filter(Boolean),
+    tips: val('edit-tips'),
+    storage: val('edit-storage'),
+  };
+}
 
-  // Read all fields from editor inputs
-  const name        = document.getElementById('edit-name')?.value.trim() || r.name;
-  const description = document.getElementById('edit-description')?.value || '';
-  const mealTypes   = _editorMealTypes.size ? [..._editorMealTypes] : (r.mealTypes || ['dinner']);
-  const proteinSource = document.getElementById('edit-protein')?.value || r.proteinSource;
-  const cuisine     = document.getElementById('edit-cuisine')?.value || r.cuisine;
-  const carbType    = document.getElementById('edit-carbType')?.value || r.carbType || 'none';
-  const servings    = parseInt(document.getElementById('edit-servings')?.value, 10) || r.servings;
-  const prepTime    = document.getElementById('edit-prepTime')?.value || '';
-  const costTier    = parseInt(document.getElementById('edit-costTier')?.value, 10) || 0;
-  const notes       = document.getElementById('edit-notes')?.value || '';
-  const instagramUrl = document.getElementById('edit-instagramUrl')?.value.trim() || '';
-  const tips        = document.getElementById('edit-tips')?.value || '';
-  const storage     = document.getElementById('edit-storage')?.value || '';
-  const cravings    = [..._editorCravings];
-
+async function saveRecipeEdits(id) {
+  const r = getRecipeById(id); if (!r || !_editorStart) return;
   // Sync current method textarea values (in case oninput didn't fire on last edit)
   document.querySelectorAll('#editor-method-list textarea').forEach((ta, i) => {
     if (_editorMethod[i] !== undefined) _editorMethod[i] = ta.value;
   });
 
-  const ingredients = [];
-  let currentGroup = null;
-  for (const row of _editorIngredients) {
-    if (row.type === 'group') {
-      currentGroup = row.text?.trim() || null;
-    } else {
-      const name = (row.name || row.text || '').trim();
-      if (!name) continue;
-      ingredients.push({
-        group: currentGroup || undefined,
-        qty:   (row.qty !== '' && row.qty != null) ? parseFloat(row.qty) : null,
-        unit:  row.unit || null,
-        name,
-        note:  row.note?.trim() || null,
-      });
-    }
+  // Only what she changed. Comparing with the form as it opened, not with the
+  // recipe, stops a value the form can't show from counting as an edit.
+  const form = readEditor(), changes = {};
+  for (const f of Object.keys(form)) {
+    if (JSON.stringify(form[f]) !== JSON.stringify(_editorStart.form[f])) changes[f] = form[f];
   }
-  const method = _editorMethod.filter(s => s.trim());
+  if (!form.name) delete changes.name;
+  if (!form.servings) delete changes.servings;
+  if (!form.mealTypes.length) delete changes.mealTypes;
+  if (!form.ingredients.length) delete changes.ingredients;
+  if (!form.method.length) delete changes.method;
 
-  // Apply to recipe in memory
-  r.name = name;
-  r.description = description;
-  r.mealTypes = mealTypes;
-  r.proteinSource = proteinSource;
-  r.cuisine = cuisine;
-  r.carbType = carbType;
-  r.servings = servings;
-  r.prepTime = prepTime;
-  r.costTier = costTier || undefined;
-  r.notes = notes;
-  r.instagramUrl = instagramUrl;
-  r.cravings = cravings;
-
-  // Apply full data to RECIPE_FULL_DATA
-  if (!RECIPE_FULL_DATA[r.id]) RECIPE_FULL_DATA[r.id] = {};
-  if (ingredients.length) RECIPE_FULL_DATA[r.id].ingredients = ingredients;
-  if (method.length) RECIPE_FULL_DATA[r.id].method = method;
-  RECIPE_FULL_DATA[r.id].tips = tips;
-  RECIPE_FULL_DATA[r.id].storage = storage;
-
-  // Persist locally
-  saveOverrides();
-  saveCustom();
-
-  // Patch shared Supabase library (fire-and-forget)
-  patchRecipeToLibrary(r.id);
-
-  // Saved notice + highlight Re-estimate button if ingredients were edited
   const notice = document.getElementById('editSavedNotice');
-  if (notice) {
-    notice.textContent = '✓ Saved!';
+  const say = (msg, ok = true) => {
+    if (!notice) return;
+    notice.textContent = msg;
+    notice.style.color = ok ? '' : 'var(--accent)';
     notice.style.display = 'inline';
-    setTimeout(() => { notice.style.display = 'none'; }, 2500);
-  }
-  if (ingredients.length > 0) {
+  };
+  if (!Object.keys(changes).length) { say('Nothing to save'); return; }
+
+  const fd = RECIPE_FULL_DATA[r.id] || (RECIPE_FULL_DATA[r.id] = {});
+  for (const [f, v] of Object.entries(changes)) (FULL_DATA_FIELDS.has(f) ? fd : r)[f] = v;
+  if (changes.ingredients) {
+    delete fd.costPerPortionComputed;
     const estimateBtn = document.getElementById('btnEstimateNutrition');
     if (estimateBtn) estimateBtn.style.outline = '2px solid var(--accent)';
   }
+  const online = _editorStart.online;
+  _editorStart = { form, online: online && { ...online, ...changes } };
 
-  // Re-render recipes grid
+  if (!isCloudRecipeId(r.id)) { // never uploaded: lives here until syncLocalRecipes() gets it online
+    saveOverrides();
+    saveCustom();
+    renderRecipes();
+    say('⚠ Saved on this device only', false);
+    return;
+  }
+  const kept = queueEdit(r.id, changes, online);
   renderRecipes();
+  say('Saving…');
+  const result = await sendEdit(r.id);
+  renderRecipes();
+  renderCloudBanner();
+  if (result === 'saved') say('✓ Saved');
+  else if (result === 'conflict') { say('⚠ Also changed online: please choose', false); openRecipeReview(); }
+  else if (result === 'gone') { say('⚠ This recipe is no longer online', false); openRecipeReview(); }
+  else if (kept) { say('⚠ Saved on this device only. It will be sent later', false); showToast('⚠ Not saved online yet. Your edit is kept on this device'); }
+  else say('⚠ Not saved: no connection, and this device is full', false);
 }
 
-// ─── PATCH RECIPE TO SUPABASE LIBRARY ───────────────────────────────────────
-// Returns true if the PATCH is confirmed to have reached Supabase, false
-// otherwise (not a cloud recipe, HTTP rejection, or network error). Pass
-// `silent: true` when calling this from a loop over many recipes (see
-// syncAllOverridesToLibrary()) so one failure doesn't spam a toast per recipe
-// — the caller reports one summary toast instead.
-async function patchRecipeToLibrary(id, { silent = false } = {}) {
-  const r = getRecipeById(id);
-  if (!r || !isCloudRecipeId(id)) return false; // only patch cloud recipes
-  const fd = RECIPE_FULL_DATA[id] || {};
-
-  // Convert flat [{group,qty,unit,name,note}] back to [{section_title, ingredients[]}].
-  // NOTE: flattenIngredientSections() emits structured items — there is no `item`
-  // key. Reading `ing.item` here pushed `undefined`, which JSON.stringify writes as
-  // `null`, so a save replaced every ingredient line with null while leaving the
-  // section titles and line counts intact. That hollowed out 52 recipes in July 2026
-  // (see null-lines-reentry.v2.csv). Write the structured shape the column already
-  // holds, dropping the section-level `group`.
-  const sectionMap = [];
-  let currentSection = null;
-  for (const ing of (fd.ingredients || [])) {
-    if (ing.group !== currentSection?.section_title) {
-      currentSection = { section_title: ing.group || '', ingredients: [] };
-      sectionMap.push(currentSection);
-    }
-    const { group, ...line } = ing;
-    currentSection.ingredients.push(line);
-  }
-
-  const payload = {
-    name: r.name,
-    subtitle: r.description || null,
-    // Forward-compat: send `meal_types` (new). Also send `meal_type` (legacy
-    // singular) so old cloud schemas still get a valid value — older readers
-    // ignore meal_types, newer readers prefer it.
-    meal_type: (r.mealTypes && r.mealTypes[0]) || 'dinner',
-    meal_types: r.mealTypes || [],
-    protein_source: r.proteinSource || null,
-    cuisine: r.cuisine,
-    carb_type: r.carbType || 'none',
-    craving_tags: r.cravings || [],
-    serves: r.servings,
-    prep_cook_time: r.prepTime || null,
-    notes: r.notes || null,
-    ingredient_sections: sectionMap.length ? sectionMap : null,
-    method_steps: fd.method?.length ? fd.method : null,
-  };
-
-  // Never let an empty local copy blank out stored content. `fd` is empty whenever
-  // full data hasn't loaded for this recipe, and flattenIngredientSections() also
-  // drops blank lines — so an already-hollow recipe would otherwise be PATCHed to
-  // ingredient_sections: null, destroying the section titles too. Omit the key
-  // instead: PATCH leaves absent columns untouched.
-  if (!sectionMap.length) delete payload.ingredient_sections;
-  if (!fd.method?.length) delete payload.method_steps;
-
-  try {
-    const res = await fetch(`${RECIPE_LIB_URL}/rest/v1/recipes?id=eq.${id}`, {
-      method: 'PATCH',
-      headers: { ...RECIPE_LIB_HEADERS, 'Prefer': 'return=minimal' },
-      body: JSON.stringify(payload),
-    });
-    if (!res.ok) {
-      console.warn('[Daily Shuffle] Recipe patch rejected:', res.status);
-      if (!silent) showToast('⚠ Couldn’t sync this recipe to the library');
-      return false;
-    }
-    // A successful write is positive proof this id has a cloud row — heal the
-    // bookkeeping Set so every other cloudRecipeIds.has() check downstream
-    // (saveCustom()'s custom/cloud split, deleteRecipe()'s soft-delete path,
-    // etc.) stops treating this recipe as local-only too.
-    cloudRecipeIds.add(id);
-    return true;
-  } catch (err) {
-    console.warn('[Daily Shuffle] Failed to patch recipe to library:', err.message);
-    if (!silent) showToast('⚠ Couldn’t sync this recipe to the library');
-    return false;
-  }
-}
-
-// Patch a re-estimated nutrition figure to the Supabase recipe row. Without
-// this, "Re-estimate" only ever updated RECIPE_FULL_DATA[id].nutrition
-// (local-only, via saveNutrition()) — the Tracker's "Add from recipe" picker
-// and "Send to Tracker" plan sync both read calories/protein_g/carbs_g/fat_g
-// straight off the cloud row (see trkFetchRecipes()) and prefer it over the
-// local nutrition cache whenever the recipe has one, so a re-estimate never
-// reached the Tracker and the old macros kept showing there. Only cloud
-// recipes have a row to patch — local-only recipes fall back to
-// RECIPE_FULL_DATA in the Tracker reads already, so this is a no-op for them.
-// Returns true if the PATCH is confirmed to have reached Supabase, false
-// otherwise. `silent: true` suppresses the per-call toast for bulk callers
-// (see syncAllOverridesToLibrary()) — same convention as patchRecipeToLibrary().
-async function patchNutritionToLibrary(id, nutrition, { silent = false } = {}) {
-  if (!isCloudRecipeId(id)) return false;
-  const payload = {
-    calories: nutrition.kcal ?? null,
-    protein_g: nutrition.protein ?? null,
-    carbs_g: nutrition.carbs ?? null,
-    fat_g: nutrition.fat ?? null,
-  };
-  try {
-    const res = await fetch(`${RECIPE_LIB_URL}/rest/v1/recipes?id=eq.${id}`, {
-      method: 'PATCH',
-      headers: { ...RECIPE_LIB_HEADERS, 'Prefer': 'return=minimal' },
-      body: JSON.stringify(payload),
-    });
-    if (!res.ok) {
-      console.warn('[Daily Shuffle] Nutrition patch rejected:', res.status);
-      if (!silent) showToast('⚠ Re-estimate saved here, but couldn’t sync to the library — the Tracker may still show old macros');
-      return false;
-    }
-    cloudRecipeIds.add(id); // see patchRecipeToLibrary()'s matching comment
-    // The Tracker caches its own recipe list in memory for the rest of this
-    // session (_trkRecipeCache) — patch it in place so a Tracker screen
-    // already open doesn't keep showing the pre-estimate figures until reload.
-    if (typeof _trkRecipeCache !== 'undefined' && _trkRecipeCache) {
-      const row = _trkRecipeCache.find(r => String(r.id) === String(id));
-      if (row) Object.assign(row, payload);
-    }
-    return true;
-  } catch (err) {
-    console.warn('[Daily Shuffle] Failed to patch nutrition to library:', err.message);
-    if (!silent) showToast('⚠ Re-estimate saved here, but couldn’t sync to the library — the Tracker may still show old macros');
-    return false;
-  }
-}
-
-// One-time "make sure everything I've edited on this device actually reached
-// the cloud" sweep (Settings → Recipe Library → "Sync all edits to library").
-// Walks every recipe id with a saved local override — the only recipes that
-// could hold a local edit the cloud doesn't know about — and re-PATCHes both
-// its fields and its nutrition, regardless of whether cloudRecipeIds /
-// isCloudRecipeId() already believes it's in sync. Exists because the
-// cloudRecipeIds bookkeeping has twice now let a real edit silently never
-// reach Supabase (see the 2026-09-10 log entries: PR #79's addRecipe() gap,
-// then a recipe whose id stayed missing from the Set for reasons that were
-// never pinned down). Rather than trust that bookkeeping, this just re-sends
-// the current local truth for anything that was ever edited — a blunt but
-// reliable backstop, safe to run repeatedly (PATCH is idempotent).
-async function syncAllOverridesToLibrary() {
-  const btn = document.getElementById('btnSyncAllRecipes');
-  const notice = document.getElementById('syncAllNotice');
-  if (btn) { btn.disabled = true; btn.textContent = 'Syncing…'; }
-  if (notice) notice.style.display = 'none';
-
-  // First, promote any recipe that never even reached the cloud at all (a
-  // failed initial Add Recipe POST, still sitting on a local Date.now() id).
-  await syncLocalRecipes();
-
-  let overrides = {};
-  try { overrides = JSON.parse(localStorage.getItem('ds_overrides') || '{}'); } catch(e) {}
-
-  const ids = Object.keys(overrides).filter(id => isCloudRecipeId(id) && getRecipeById(id));
-  let ok = 0, failed = 0;
-  for (const id of ids) {
-    const patchedRecipe = await patchRecipeToLibrary(id, { silent: true });
-    const nut = RECIPE_FULL_DATA[id] && RECIPE_FULL_DATA[id].nutrition;
-    const patchedNutrition = nut ? await patchNutritionToLibrary(id, nut, { silent: true }) : true;
-    if (patchedRecipe && patchedNutrition) ok++; else failed++;
-  }
-
-  if (btn) { btn.disabled = false; btn.textContent = '↻ Sync all edits to library'; }
-  const summary = ids.length
-    ? `Synced ${ok}/${ids.length} edited recipe${ids.length===1?'':'s'} to the cloud${failed ? ` · ${failed} failed` : ''}`
-    : 'Nothing to sync — no local edits found on this device';
-  if (notice) {
-    notice.textContent = '✓ ' + summary;
-    notice.style.color = failed ? 'var(--accent)' : 'var(--green)';
-    notice.style.display = 'inline';
-  }
-  showToast(summary + (failed ? ' — check your connection and try again' : ' ✓'));
+// Settings → "Check recipes now", and the banner's "Try again now".
+async function syncRecipesNow() {
+  const btn = document.getElementById('btnSyncAllRecipes'), notice = document.getElementById('syncAllNotice');
+  if (btn) { btn.disabled = true; btn.textContent = 'Checking…'; }
+  const ok = await refreshLibrary();
+  if (ok) { await syncLocalRecipes(); await sendWaitingEdits(); renderRecipes(); renderCloudBanner(); }
+  if (btn) { btn.disabled = false; btn.textContent = '↻ Check recipes now'; }
+  const left = waitingDeletes().length + hiddenButOnline().length + Object.keys(recipeEdits).length + deviceOnlyRecipes().length + recipesToChoose().length;
+  const msg = !ok ? '⚠ Couldn’t reach your online recipes. Nothing was lost'
+    : left ? `⚠ ${left} recipe${left === 1 ? '' : 's'} still to sort out` : '✓ Everything is saved online';
+  if (notice) { notice.textContent = msg; notice.style.color = ok && !left ? 'var(--green)' : 'var(--accent)'; notice.style.display = 'inline'; }
+  showToast(msg);
 }
 
 // ─── AI NUTRITION + COST ESTIMATION ─────────────────────────────────────────
 function saveNutrition() {
   try {
-    const out = {};
+    const out = readStore('ds_nutrition', {});
     for(const [id, fd] of Object.entries(RECIPE_FULL_DATA)) {
+      if(isCloudRecipeId(id)) continue; // online recipes: see queueEdit()
       if(fd.nutrition || fd.costPerPortion) {
         out[id] = { nutrition: fd.nutrition || null, costPerPortion: fd.costPerPortion || null };
       }
@@ -3324,17 +3818,18 @@ async function importRecipeIngredientsCsv(evt) {
   for (const id of known) {
     const items = byRecipe[id].sort((a, b) => a.sidx - b.sidx || a.lidx - b.lidx)
       .map(it => ({ group: it.section || undefined, item: _csvRowToItem(it) }));
-    if (!RECIPE_FULL_DATA[id]) RECIPE_FULL_DATA[id] = {};
-    RECIPE_FULL_DATA[id].ingredients = items;
+    const fd = RECIPE_FULL_DATA[id] || (RECIPE_FULL_DATA[id] = {});
+    fd.ingredients = items;
+    delete fd.costPerPortionComputed;
+    if (isCloudRecipeId(id)) queueEdit(id, { ingredients: items });
   }
-  saveOverrides();                       // persist locally + sync to your personal cloud
-  for (const id of known) {              // patch the shared recipe library
-    // patchRecipeToLibrary() reports failure via its return value, not a
-    // throw — count only confirmed successes, not every attempt.
-    if (isCloudRecipeId(id) && await patchRecipeToLibrary(id, { silent: true })) cloudOK++;
+  saveOverrides();
+  for (const id of known) {
+    if (isCloudRecipeId(id) && await sendEdit(id) === 'saved') cloudOK++;
   }
+  renderCloudBanner();
   renderRecipes();
-  showToast(`Imported ${known.length} recipe(s) · ${cloudOK} patched to library ✓`);
+  showToast(`Imported ${known.length} recipe(s) · ${cloudOK} saved online` + (cloudOK < known.length ? ' · ⚠ the rest are waiting on this device' : ' ✓'));
 }
 
 // Bulk-import a variant-level price CSV
@@ -3699,7 +4194,7 @@ function _toBase(qty, unit, name) {
     return { qty: qty * 250, base: 'ml' };
   }
   const map = { g:'g', kg:'g', ml:'ml', l:'ml', 'fl oz':'ml', floz:'ml',
-                tbsp:'ml', tsp:'ml', oz:'g', lb:'g', each:'each', x:'each', '':'g' };
+                tbsp:'ml', tsp:'ml', oz:'g', lb:'g', each:'each', x:'each', '':'each' }; // "2 avocados" is two, not 2 g
   const mult = { g:1, kg:1000, ml:1, l:1000, 'fl oz':29.574, floz:29.574,
                  tbsp:15, tsp:5, oz:28.35, lb:453.6, each:1, x:1, '':1 };
   const base = map[u];
@@ -4076,7 +4571,12 @@ async function estimateNutritionWithAI(id) {
     // costPerPortion is hardcoded per-store — do not overwrite with AI estimate
 
     saveNutrition();
-    patchNutritionToLibrary(id, RECIPE_FULL_DATA[id].nutrition); // fire-and-forget, cloud recipes only
+    if (isCloudRecipeId(id) && queueEdit(id, { nutrition: RECIPE_FULL_DATA[id].nutrition })) {
+      sendEdit(id).then(result => {
+        renderCloudBanner();
+        if (result !== 'saved') showToast('⚠ New macros are on this device only for now — not saved online');
+      });
+    }
 
     // Re-render the nutrition section in place
     const nut = RECIPE_FULL_DATA[id].nutrition;
@@ -5036,6 +5536,8 @@ async function addRecipe() {
     import_status: 'ready',
     ingredient_sections: ingredientSections,
     method_steps: finalMethod.length ? finalMethod : null,
+    tips: finalTips,
+    storage: finalStorage,
     calories: finalNutrition ? finalNutrition.kcal : null,
     protein_g: finalNutrition ? finalNutrition.protein : null,
     carbs_g: finalNutrition ? finalNutrition.carbs : null,
@@ -5055,10 +5557,8 @@ async function addRecipe() {
       const [created] = await res.json();
       newId = created?.id || null;
       // Register it as a cloud recipe now, not just on the next background
-      // refresh — otherwise patchRecipeToLibrary() (gated on cloudRecipeIds)
-      // silently skips every edit made before that refresh runs, and the
-      // stale Supabase row then overwrites the local edit on the next reload.
-      if (newId) cloudRecipeIds.add(newId);
+      // refresh, and add it to the saved copy so it is still here after a reload.
+      if (newId) takeOnlineRow(created);
     } else {
       // Never swallow a write failure — surface why (e.g. RLS/permission).
       const body = await res.text().catch(() => '');
@@ -5103,6 +5603,8 @@ async function addRecipe() {
   window._parsedAiRecipe = null;
   saveCustom();
   saveOverrides();
+  saveNutrition();
+  renderCloudBanner();
   clearForm();
   // Clear AI inputs
   aiImages = [];
@@ -5459,11 +5961,13 @@ function buildRecipeRow(r) {
     prep_cook_time: r.prepTime || null,
     subtitle: r.description || '',
     craving_tags: r.cravings || [],
-    creator_handle: r.instagramUrl || null,
+    creator_handle: sourceHandle(r.instagramUrl),
     notes: r.notes || null,
     import_status: 'ready',
     ingredient_sections: ingredientSections,
     method_steps: (fd.method && fd.method.length) ? fd.method : null,
+    tips: fd.tips || null,
+    storage: fd.storage || null,
     calories: nut ? nut.kcal : null,
     protein_g: nut ? nut.protein : null,
     carbs_g: nut ? nut.carbs : null,
@@ -5476,10 +5980,15 @@ function buildRecipeRow(r) {
 // id also drops it from the local custom store (no duplicate on next load).
 function promoteLocalRecipe(r, newId) {
   const oldId = r.id;
-  if (RECIPE_FULL_DATA[oldId]) { RECIPE_FULL_DATA[newId] = RECIPE_FULL_DATA[oldId]; delete RECIPE_FULL_DATA[oldId]; }
+  _promotedIds[oldId] = newId;
+  delete RECIPE_FULL_DATA[oldId];
+  dropOverride(oldId);
   if (favourites.has(oldId)) { favourites.delete(oldId); favourites.add(newId); }
-  if (servingOverrides[oldId] != null) { servingOverrides[newId] = servingOverrides[oldId]; delete servingOverrides[oldId]; }
-  if (hiddenRecipes.has(oldId)) { hiddenRecipes.delete(oldId); hiddenRecipes.add(newId); }
+  if (servingOverrides[oldId] != null) { servingOverrides[newId] = servingOverrides[oldId]; delete servingOverrides[oldId]; saveServingOverrides(); }
+  if (hiddenRecipes.has(oldId)) { hiddenRecipes.delete(oldId); hiddenRecipes.add(newId); saveHiddenRecipes(); }
+  if (currentPlan) for (const day of currentPlan) for (const slot of Object.keys(day)) {
+    if (day[slot]?.id === oldId) day[slot] = recipes.find(x => x.id === newId) || day[slot];
+  }
   r.id = newId;
   cloudRecipeIds.add(newId);
 }
@@ -5487,65 +5996,80 @@ function promoteLocalRecipe(r, newId) {
 let _syncingLocal = false;
 async function syncLocalRecipes() {
   if (_syncingLocal) return;
-  // Local-only = numeric id (Date.now fallback) not yet known to the cloud.
-  const locals = recipes.filter(r => r && typeof r.id === 'number' && r.id !== 0 && !cloudRecipeIds.has(r.id));
+  const locals = deviceOnlyRecipes();
   if (!locals.length) return;
   _syncingLocal = true;
   let synced = 0;
   for (const r of locals) {
     try {
+      const twin = sameNameOnline(r);
+      if (twin) {
+        // Already online, say from a lost reply or a restored backup: use that one.
+        // If it differs, leave it for the "choose" list rather than upload a duplicate.
+        if (Object.keys(differingFields(recipeSnapshot(r, RECIPE_FULL_DATA[r.id]), cloudCopies.get(twin.id))).length) continue;
+        promoteLocalRecipe(r, twin.id);
+        recipes = recipes.filter(x => x !== r);
+        synced++;
+        continue;
+      }
       const res = await fetch(`${RECIPE_LIB_URL}/rest/v1/recipes`, {
         method: 'POST',
         headers: { ...RECIPE_LIB_HEADERS, 'Prefer': 'return=representation' },
-        body: JSON.stringify(buildRecipeRow(r))
+        body: JSON.stringify(buildRecipeRow(r)),
+        signal: AbortSignal.timeout?.(20000),
       });
-      if (!res.ok) continue;
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const [created] = await res.json();
       if (!created || !created.id) continue;
+      const now = recipeSnapshot(r, RECIPE_FULL_DATA[r.id]);
       promoteLocalRecipe(r, created.id);
+      takeOnlineRow(created);
+      // Edited while it was uploading: send the difference as an ordinary edit.
+      const since = differingFields(now, cloudCopies.get(created.id));
+      if (Object.keys(since).length) { queueEdit(created.id, since); showWaitingEdit(created.id); await sendEdit(created.id); }
       synced++;
-    } catch(e) { /* leave it local — try again next load */ }
+    } catch(e) { console.warn('[Daily Shuffle] Upload failed, kept here:', e.message); }
   }
   _syncingLocal = false;
   if (synced) {
-    saveCustom(); saveNutrition(); saveFavourites(); saveOverrides();
+    saveCustom(); saveNutrition(); saveFavourites();
     if (typeof currentPlan !== 'undefined' && currentPlan) savePlan();
     renderRecipes();
     showToast(`☁️ Synced ${synced} recipe${synced > 1 ? 's' : ''} to your library`);
   }
+  renderCloudBanner();
 }
 
 // ─── CLOUD RECIPE BACKGROUND REFRESH ────────────────────────────────────────
-// Runs silently after app load; refreshes recipe list if cache is stale (>30 min)
+// After load: refresh the library if its copy is over 30 minutes old (or there
+// are old copies to compare), then send anything still waiting on this device.
 (async () => {
   const CACHE_TTL = 30 * 60 * 1000; // 30 minutes
   const cacheAt = localStorage.getItem('ds_recipe_cache_at');
   const cacheAge = cacheAt ? Date.now() - new Date(cacheAt).getTime() : Infinity;
-  const cacheEmpty = recipes.length === 0;
-  if (cacheAge >= CACHE_TTL || cacheEmpty) {
-    const fresh = await fetchCloudRecipes();
-    if (fresh && fresh.length) {
-      // Rebuild cloudRecipeIds from fresh data
-      cloudRecipeIds.clear();
-      for (const r of fresh) cloudRecipeIds.add(r.id);
-      // Rebuild recipes: fresh cloud + any existing custom recipes
-      const custom = recipes.filter(r => !cloudRecipeIds.has(r.id));
-      recipes = [...fresh, ...custom];
-      // fetchCloudRecipes() just repopulated RECIPE_FULL_DATA straight from the
-      // Supabase rows, which clobbers any local edit that never reached the
-      // cloud (e.g. patchRecipeToLibrary skipped it — see cloudRecipeIds gate
-      // above). Reapply saved overrides so a local edit still wins.
-      applyOverrides(recipes);
+  if (cacheAge >= CACHE_TTL || recipes.length === 0 || hasOldCopies() || Object.keys(recipeEdits).length || deviceOnlyRecipes().length || waitingDeletes().length) {
+    if (await refreshLibrary()) {
+      showToast(`Library updated — ${cloudRecipeIds.size} recipes loaded ✓`);
+      await syncLocalRecipes();
+      await sendWaitingEdits();
       renderRecipes();
-      showToast(`Library updated — ${fresh.length} recipes loaded ✓`);
     } else if (recipes.length === 0) {
       // Only show error if there's nothing cached to display
       showRecipeLoadError('Could not load recipes. Check your connection and try again.');
     }
   }
-  // Back-fill any recipes that never reached the cloud (once cloudRecipeIds is current).
-  syncLocalRecipes();
+  renderCloudBanner();
 })();
+
+// Signal is back: send what was waiting.
+window.addEventListener('online', async () => {
+  if (!Object.keys(recipeEdits).length && !deviceOnlyRecipes().length && !hasOldCopies() && !waitingDeletes().length) return;
+  if (!await refreshLibrary()) return;
+  await syncLocalRecipes();
+  await sendWaitingEdits();
+  renderRecipes();
+  renderCloudBanner();
+});
 
 // ─── PICKER ──────────────────────────────────────────────────────────────────
 // Placeholder "recipe" for the protein shake / hot choc default
@@ -5688,6 +6212,7 @@ function openSettings() {
   const status = document.getElementById('keyStatus');
   status.textContent = key ? '✓ Key saved (' + key.slice(0,10) + '…)' : '';
   status.className = 'key-status' + (key ? ' ok' : '');
+  renderDeletedList();
   document.getElementById('settingsOverlay').classList.add('open');
   // Highlight active theme swatch
   const currentTheme = localStorage.getItem('ds_theme') || 'natural';
